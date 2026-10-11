@@ -26,17 +26,34 @@ test("board members save with an empty Order, and Add another keeps the committe
   await page.getByLabel("Role").fill("Media & Content Coordinator");
   await page.getByRole("combobox", { name: /^Committee/ }).selectOption(committeeId);
   await page.getByText("Committee head", { exact: true }).click();
-  await page.locator("#f-photo_path").setInputFiles({ name: "face.png", mimeType: "image/png", buffer: makePng(600, 600, [216, 27, 122]) });
-  // Portraits sit next to the name, so no description is asked for.
+  await page.locator("#f-photo_path").setInputFiles({ name: "face.png", mimeType: "image/png", buffer: makePng(900, 600, [216, 27, 122]) });
+  // A wide photo opens the square cropper: move it, then confirm.
+  const cropper = page.getByRole("dialog", { name: "Position the photo" });
+  await expect(cropper).toBeVisible();
+  await cropper.getByRole("application").press("ArrowRight");
+  await cropper.getByRole("button", { name: "Use this photo" }).click();
   await expect(page.getByRole("button", { name: "Replace photo" })).toBeVisible({ timeout: 30_000 });
+  const preview = page.locator("img[src*='/team/']").first();
+  await expect.poll(() => preview.evaluate((i: HTMLImageElement) => i.naturalWidth > 0 && i.naturalWidth === i.naturalHeight)).toBe(true);
+  // Portraits sit next to the name, so no description is asked for.
   await expect(page.getByLabel("Describe the photo")).toHaveCount(0);
 
   // Order is left empty on purpose.
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page).toHaveURL(/\/admin\/team\/[0-9a-f-]{36}\?created=1/);
 
-  const { data: saved } = await service().from("board_members").select("sort_order, photo_alt, is_lead, committee_id").eq("name", head).single();
+  const { data: saved } = await service().from("board_members").select("sort_order, photo_alt, photo_path, is_lead, committee_id").eq("name", head).single();
   expect(saved).toMatchObject({ sort_order: 0, photo_alt: head, is_lead: true, committee_id: committeeId });
+
+  // A saved photo can be re-positioned later.
+  await page.getByRole("button", { name: "Adjust position" }).click();
+  await expect(cropper).toBeVisible();
+  await cropper.getByRole("button", { name: "Use this photo" }).click();
+  await expect(cropper).toBeHidden();
+  await expect(page.locator(`img[src*='${saved!.photo_path}']`)).toHaveCount(0, { timeout: 30_000 });
+  await page.getByRole("button", { name: "Save & keep published" }).click();
+  await expect(page.getByText("Published. It's live on the site.")).toBeVisible();
+  await service().storage.from("media").remove([saved!.photo_path]); // the replaced file
 
   await page.getByRole("link", { name: "Add another board member" }).click();
   await expect(page).toHaveURL(/\/admin\/team\/new\?/);

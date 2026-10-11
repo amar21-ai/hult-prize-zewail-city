@@ -159,6 +159,7 @@ function FieldInput({
           altError={field.altField ? errors[field.altField] : undefined}
           withAlt={Boolean(field.altField) && !field.altFrom}
           maxEdge={field.maxEdge}
+          crop={field.crop}
           help={field.help}
           onChange={({ path, alt }) => {
             set(field.name, path);

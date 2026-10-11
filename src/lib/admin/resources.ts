@@ -16,7 +16,7 @@ export type Field =
   | (Base & { type: "relation"; source: "seasons" | "committees" | "events"; emptyLabel?: string })
   /** altField: column holding the description. Omit for logos (alt comes from the name).
    *  altFrom: fill the description from this field (portraits shown next to the name), so nobody is asked for it. */
-  | (Base & { type: "image"; altField?: string; altFrom?: string; folder: string; maxEdge?: number })
+  | (Base & { type: "image"; altField?: string; altFrom?: string; folder: string; maxEdge?: number; crop?: boolean })
   | (Base & { type: "blocks" })
   | (Base & { type: "links"; max?: number })
   /** Child photo table (e.g. startup_images), synced after the row saves. */
@@ -84,8 +84,9 @@ export const resources: Record<string, Resource> = {
         type: "image",
         altField: "photo_alt",
         altFrom: "name",
+        crop: true,
         folder: "people",
-        help: "A clear headshot. Square photos look best.",
+        help: "A clear headshot. After choosing it, drag to position the face in the square.",
       },
       { name: "link", label: "Link", type: "url", help: "LinkedIn or personal website (optional)." },
     ],
@@ -208,7 +209,7 @@ export const resources: Record<string, Resource> = {
         emptyLabel: "None (director / deputy)",
       },
       { name: "is_lead", label: "Committee head", type: "checkbox", help: "The coordinator: shown at the top of the committee's branch, with the others below." },
-      { name: "photo_path", label: "Photo", type: "image", altField: "photo_alt", altFrom: "name", folder: "team" },
+      { name: "photo_path", label: "Photo", type: "image", altField: "photo_alt", altFrom: "name", crop: true, folder: "team" },
       { name: "bio", label: "Short bio", type: "textarea", rows: 3, max: 400, help: "Not shown on the org chart. Kept with the member's record." },
       { name: "sort_order", label: "Order", type: "number", min: 0, max: 999, emptyValue: 0, help: "Lower numbers show first (top of the chart, then left to right)." },
     ],

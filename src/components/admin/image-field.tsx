@@ -6,6 +6,7 @@ import { Upload } from "@/components/icons";
 import { isImageFile, uploadImage } from "@/lib/image-client";
 import { mediaUrl } from "@/lib/media";
 import { describedBy, inputClass } from "./form-controls";
+import { PhotoCropper } from "./photo-cropper";
 
 /** Single photo with required alt text (people, board members). */
 export function ImageField({
@@ -18,7 +19,10 @@ export function ImageField({
   help,
   withAlt = true,
   maxEdge = 1200,
+  crop = false,
 }: {
+  /** Portraits: crop to a square (drag to position the face) before uploading. */
+  crop?: boolean;
   withAlt?: boolean;
   maxEdge?: number;
   id: string;
@@ -32,10 +36,32 @@ export function ImageField({
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cropSource, setCropSource] = useState<Blob | null>(null);
+
+  async function adjust() {
+    const url = mediaUrl(path);
+    if (!url) return;
+    setError(null);
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error();
+      setCropSource(await res.blob());
+    } catch {
+      setError("Couldn't load the photo. Upload it again instead.");
+    }
+  }
 
   async function handle(file: File | undefined) {
     if (!file) return;
     if (!isImageFile(file)) return setError("That file isn't a photo.");
+    if (crop) {
+      setError(null);
+      return setCropSource(file);
+    }
+    await upload(file);
+  }
+
+  async function upload(file: File) {
     setBusy(true);
     setError(null);
     try {
@@ -72,6 +98,11 @@ export function ImageField({
           <button type="button" className="btn bg-white text-ink" onClick={() => input.current?.click()} disabled={busy}>
             {busy ? "Uploading…" : path ? "Replace photo" : "Choose photo"}
           </button>
+          {path && crop && (
+            <button type="button" className="btn bg-white text-ink" onClick={adjust} disabled={busy}>
+              Adjust position
+            </button>
+          )}
           {path && (
             <button type="button" className="min-h-11 px-2 font-semibold text-magenta" onClick={() => onChange({ path: null, alt: "" })}>
               Remove
@@ -112,6 +143,15 @@ export function ImageField({
           </div>
         )}
       </div>
+      {cropSource && (
+        <PhotoCropper
+          source={cropSource}
+          onDone={(blob) => {
+            setCropSource(null);
+            if (blob) upload(new File([blob], "photo.png", { type: "image/png" }));
+          }}
+        />
+      )}
     </div>
   );
 }
