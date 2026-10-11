@@ -78,7 +78,7 @@ All of these work the same way (a list, then a form with Save draft / Publish):
 - **Team / Committees**: the Team page shows the board as an org chart.
   - **Director and deputy**: leave *Committee* empty. The one with the lowest *Order* goes on top (give the director 0, the deputy 1).
   - **Coordinators**: pick their committee and tick *Committee head*. Each committee becomes a branch with its head on top.
-  - **Committee members**: pick the committee and leave *Committee head* unticked. They appear under their head, in *Order*.
+  - **Committee members**: pick the committee and leave *Committee head* unticked. They appear side by side under their head, left to right by *Order* (same Order: alphabetical).
   - Committees are shown left to right by their own *Order*. A committee's description and "who should join" appear under the chart.
 - **Mentors & speakers**: the people directory.
 - **Sponsors**: logo, tier, website.

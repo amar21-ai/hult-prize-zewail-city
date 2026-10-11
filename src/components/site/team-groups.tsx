@@ -3,6 +3,7 @@ import type { TeamGroup } from "@/lib/data/public";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import type { BoardMember } from "@/lib/types";
+import { FitWidth } from "./fit-width";
 
 function initials(name: string) {
   return name
@@ -12,24 +13,31 @@ function initials(name: string) {
     .join("");
 }
 
-/** One person in the chart. Every card has the same size, whatever its text. */
-function OrgCard({ m, top = false }: { m: BoardMember; top?: boolean }) {
+const CARD = {
+  top: { box: "h-64 w-48 px-3 py-4", photo: "size-24", px: "96px", name: "mt-3 text-lg", role: "text-sm" },
+  md: { box: "h-60 w-40 px-3 py-4", photo: "size-20", px: "80px", name: "mt-3 text-base", role: "text-sm" },
+  sm: { box: "h-52 w-32 px-1.5 py-3", photo: "size-16", px: "64px", name: "mt-2 text-sm", role: "text-xs" },
+};
+
+/** One person in the chart. Cards of the same level have the same size, whatever their text. */
+function OrgCard({ m, size = "md" }: { m: BoardMember; size?: keyof typeof CARD }) {
   const photo = mediaUrl(m.photo_path);
+  const c = CARD[size];
   return (
-    <div className={`sticker flex flex-col items-center px-3 py-4 text-center ${top ? "h-64 w-48" : "h-60 w-40"}`}>
-      <div className={`relative shrink-0 overflow-hidden rounded-full border-[3px] border-ink bg-lavender ${top ? "size-24" : "size-20"}`}>
+    <div className={`sticker flex flex-col items-center text-center ${c.box}`}>
+      <div className={`relative shrink-0 overflow-hidden rounded-full border-[3px] border-ink bg-lavender ${c.photo}`}>
         {photo ? (
-          <Image src={photo} alt="" fill sizes={top ? "96px" : "80px"} className="object-cover" />
+          <Image src={photo} alt="" fill sizes={c.px} className="object-cover" />
         ) : (
           <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-display text-2xl font-extrabold text-indigo">
             {initials(m.name)}
           </span>
         )}
       </div>
-      <p dir="auto" className={`mt-3 line-clamp-2 leading-tight font-extrabold text-indigo ${top ? "text-lg" : "text-base"}`}>
+      <p dir="auto" className={`line-clamp-2 leading-tight font-extrabold text-indigo ${c.name}`}>
         {m.name}
       </p>
-      <p dir="auto" className="mt-1 line-clamp-3 text-sm leading-snug font-semibold text-magenta">
+      <p dir="auto" className={`mt-1 line-clamp-3 leading-snug font-semibold text-magenta ${c.role}`}>
         {m.role_title}
       </p>
     </div>
@@ -58,9 +66,14 @@ export function TeamGroups({ groups, lang = "en", headingLevel = 2 }: { groups: 
 
   return (
     <div className="space-y-20">
-      <div className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6" role="group" aria-label={t.team.chartLabel}>
-        <div className="mx-auto flex w-full flex-col items-center lg:w-max lg:min-w-full">
-          {director && <OrgCard m={director} top />}
+      {/* Wide screens: the chart may use almost the whole window, not just the text column. */}
+      <div
+        className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:mx-[calc(50%-50vw+1rem)]"
+        role="group"
+        aria-label={t.team.chartLabel}
+      >
+        <FitWidth className="mx-auto flex w-full flex-col items-center lg:w-max">
+          {director && <OrgCard m={director} size="top" />}
 
           {deputies.length > 0 && (
             <>
@@ -84,13 +97,12 @@ export function TeamGroups({ groups, lang = "en", headingLevel = 2 }: { groups: 
                     {head ? <OrgCard m={head} /> : <p className="stamp bg-indigo text-white">{committee.name}</p>}
                     {rest.length > 0 && (
                       <>
-                        {/* Phones: members side by side under their head. Wide screens: a stacked column. */}
-                        <div className="org-stem lg:hidden" />
-                        <ul className="flex flex-wrap justify-center gap-3 lg:flex-col lg:flex-nowrap lg:items-center lg:gap-0">
+                        {/* Members side by side under their head, joined by a bracket on wide screens. */}
+                        <div className="org-stem" />
+                        <ul className="org-row org-row-tight flex flex-wrap justify-center gap-3 lg:flex-nowrap lg:gap-0">
                           {rest.map((m) => (
-                            <li key={m.id} className="flex flex-col items-center">
-                              <div className="org-stem hidden lg:block" />
-                              <OrgCard m={m} />
+                            <li key={m.id}>
+                              <OrgCard m={m} size="sm" />
                             </li>
                           ))}
                         </ul>
@@ -101,7 +113,7 @@ export function TeamGroups({ groups, lang = "en", headingLevel = 2 }: { groups: 
               </ul>
             </>
           )}
-        </div>
+        </FitWidth>
       </div>
 
       {described.length > 0 && (

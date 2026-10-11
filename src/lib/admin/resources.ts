@@ -215,7 +215,7 @@ export const resources: Record<string, Resource> = {
       { name: "is_lead", label: "Committee head", type: "checkbox", help: "The coordinator: shown at the top of the committee's branch, with the others below." },
       { name: "photo_path", label: "Photo", type: "image", altField: "photo_alt", altFrom: "name", crop: true, folder: "team" },
       { name: "bio", label: "Short bio", type: "textarea", rows: 3, max: 400, help: "Not shown on the org chart. Kept with the member's record." },
-      { name: "sort_order", label: "Order", type: "number", min: 0, max: 999, emptyValue: 0, help: "Lower numbers show first (top of the chart, then left to right)." },
+      { name: "sort_order", label: "Order", type: "number", min: 0, max: 999, emptyValue: 0, help: "Lower numbers show first: top of the chart for the director/deputy, left to right for committee members. Same number: alphabetical." },
     ],
   },
 
