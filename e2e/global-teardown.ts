@@ -14,6 +14,8 @@ const TOUCHED_TABLES = [
   "faqs",
   "seasons",
   "team_seekers",
+  "board_members",
+  "committees",
 ];
 
 /** Remove everything the tests created: events, photos, people, accounts, audit rows. */
@@ -39,6 +41,11 @@ export async function cleanup() {
     if (imgs?.length) await db.storage.from("media").remove(imgs.map((i) => i.path));
   }
   if (startups?.length) await db.from("startups").delete().in("id", startups.map((s) => s.id));
+  const { data: members } = await db.from("board_members").select("photo_path").like("name", `${E2E.prefix}%`);
+  const photos = (members ?? []).map((m) => m.photo_path).filter(Boolean) as string[];
+  if (photos.length) await db.storage.from("media").remove(photos);
+  await db.from("board_members").delete().like("name", `${E2E.prefix}%`);
+  await db.from("committees").delete().like("name", `${E2E.prefix}%`);
   await db.from("announcements").delete().like("title", `${E2E.prefix}%`);
   await db.from("sponsors").delete().like("name", `${E2E.prefix}%`);
   await db.from("faqs").delete().like("question", `${E2E.prefix}%`);

@@ -15,9 +15,10 @@ export default async function ResourceEditPage({
   searchParams,
 }: {
   params: Promise<{ resource: string; id: string }>;
-  searchParams: Promise<{ season?: string; created?: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const [{ resource: key, id }, { season: seasonSlug, created }] = await Promise.all([params, searchParams]);
+  const [{ resource: key, id }, query] = await Promise.all([params, searchParams]);
+  const { season: seasonSlug, created } = query;
   const resource = getResource(key);
   if (!resource) notFound();
   await requireStaff();
@@ -49,6 +50,11 @@ export default async function ResourceEditPage({
     const { season } = await resolveSeason(seasonSlug);
     if (resource.seasonScoped && season) initial.season_id = season.id;
     if (resource.hasStatus) initial.status = "draft";
+    // "Add another" carries the season, committee etc. over from the item just saved.
+    for (const field of resource.fields) {
+      const v = query[field.name];
+      if (field.type === "relation" && v && UUID_RE.test(v)) initial[field.name] = v;
+    }
     for (const field of resource.fields) {
       if (field.type === "blocks" || field.type === "links" || field.type === "gallery") initial[field.name] = [];
     }
@@ -65,13 +71,22 @@ export default async function ResourceEditPage({
         <ArrowLeft size={20} /> {resource.plural}
       </Link>
       <PageHeader title={title} />
-      {created && <Notice className="mb-5">Created. Keep editing, or go back to the list.</Notice>}
+      {created && <Notice className="mb-5">Saved. Keep editing, add another, or go back to the list.</Notice>}
       {trashed && (
         <Notice tone="warn" className="mb-5">
           This item is in the Trash. Restore it from the Trash page to show it again.
         </Notice>
       )}
-      <ResourceForm resourceKey={key} id={isNew ? null : id} initial={initial} relationOptions={options} previewHref={previewHref} />
+      {/* Keyed so "Add another" always starts from an empty form. */}
+      <ResourceForm
+        key={isNew ? `new?${new URLSearchParams(query as Record<string, string>)}` : id}
+        resourceKey={key}
+        id={isNew ? null : id}
+        initial={initial}
+        relationOptions={options}
+        previewHref={previewHref}
+        justCreated={Boolean(created)}
+      />
     </div>
   );
 }

@@ -120,7 +120,8 @@ test("admin trashes the event, it disappears, and can be restored", async ({ pag
 
   await page.goto("/admin/trash");
   await page.getByRole("listitem").filter({ hasText: title }).getByRole("button", { name: "Restore" }).click();
-  await expect(page.getByText("The trash is empty.")).toBeVisible();
+  // The live trash may hold real items, so only check that ours left it.
+  await expect(page.getByRole("listitem").filter({ hasText: title })).toHaveCount(0);
 
   await page.goto("/admin/audit");
   await expect(page.getByText(`“${title}”`).first()).toBeVisible();

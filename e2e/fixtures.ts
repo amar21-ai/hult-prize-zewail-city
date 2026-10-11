@@ -55,5 +55,6 @@ export async function login(page: Page, email: string, password: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/admin$/);
+  // Generous: sign-in goes over the network to Supabase.
+  await expect(page).toHaveURL(/\/admin$/, { timeout: 90_000 });
 }

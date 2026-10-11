@@ -19,19 +19,21 @@ export function ResourceForm({
   initial,
   relationOptions,
   previewHref,
+  justCreated = false,
 }: {
   resourceKey: string;
   id: string | null;
   initial: Values;
   relationOptions: Record<string, Option[]>;
   previewHref?: string | null;
+  justCreated?: boolean;
 }) {
   const resource = getResource(resourceKey)!;
   const router = useRouter();
   const [values, setValues] = useState<Values>(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [pending, setPending] = useState<SaveIntent | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(justCreated ? "Saved." : null);
   const [formError, setFormError] = useState<string | null>(null);
   const status = (values.status as "draft" | "published" | undefined) ?? null;
 
@@ -66,6 +68,11 @@ export function ResourceForm({
     else router.refresh();
   }
 
+  const addAnother = new URLSearchParams();
+  for (const f of resource.fields) {
+    if (f.type === "relation" && typeof values[f.name] === "string" && values[f.name]) addAnother.set(f.name, values[f.name] as string);
+  }
+
   return (
     <form
       onSubmit={(e) => {
@@ -94,6 +101,7 @@ export function ResourceForm({
         previewHref={previewHref}
         message={message}
         error={formError}
+        addAnother={message ? { href: `/admin/${resourceKey}/new?${addAnother}`, label: `Add another ${resource.singular.toLowerCase()}` } : null}
       />
     </form>
   );
