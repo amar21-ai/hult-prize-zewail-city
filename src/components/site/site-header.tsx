@@ -1,20 +1,39 @@
 import Link from "next/link";
+import { getSeasons } from "@/lib/data/public";
 import { getDictionary } from "@/lib/i18n";
 import { MobileMenu } from "./mobile-menu";
+import { MoreMenu } from "./more-menu";
 
 const t = getDictionary();
 
-// Phase 1 links; later phases add startups, competition, sponsors, news, FAQ.
-export const primaryNav = [
-  { href: "/events", label: t.nav.events },
-  { href: "/academy", label: t.nav.academy },
-  { href: "/team", label: t.nav.team },
-  { href: "/people", label: t.nav.people },
-  { href: "/about", label: t.nav.about },
-  { href: "/seasons", label: t.nav.archive },
-];
+export type NavItem = { href: string; label: string };
 
-export function SiteHeader() {
+/** Main + secondary links. Competition appears only once a season's section is public. */
+export async function getNavigation(): Promise<{ primary: NavItem[]; secondary: NavItem[] }> {
+  const competitionLive = (await getSeasons()).some((s) => s.competition_published);
+  return {
+    primary: [
+      { href: "/events", label: t.nav.events },
+      { href: "/academy", label: t.nav.academy },
+      { href: "/startups", label: t.nav.startups },
+      { href: "/team", label: t.nav.team },
+      { href: "/news", label: t.nav.news },
+      { href: "/about", label: t.nav.about },
+    ],
+    secondary: [
+      ...(competitionLive ? [{ href: "/competition", label: t.nav.competition }] : []),
+      { href: "/people", label: t.nav.people },
+      { href: "/sponsors", label: t.nav.sponsors },
+      { href: "/gallery", label: t.nav.gallery },
+      { href: "/faq", label: t.nav.faq },
+      { href: "/seasons", label: t.nav.archive },
+    ],
+  };
+}
+
+export async function SiteHeader() {
+  const { primary, secondary } = await getNavigation();
+
   return (
     <header className="relative z-20 border-b-[3px] border-ink bg-white">
       <a
@@ -38,7 +57,7 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Main" className="ms-auto hidden lg:block">
           <ul className="flex items-center gap-1">
-            {primaryNav.map((item) => (
+            {primary.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
@@ -48,10 +67,13 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
+            <li>
+              <MoreMenu label={t.nav.more} items={secondary} />
+            </li>
           </ul>
         </nav>
         <div className="ms-auto lg:hidden">
-          <MobileMenu items={primaryNav} labels={{ menu: t.nav.menu, close: t.nav.close }} />
+          <MobileMenu items={[...primary, ...secondary]} labels={{ menu: t.nav.menu, close: t.nav.close }} />
         </div>
       </div>
     </header>

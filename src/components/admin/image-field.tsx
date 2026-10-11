@@ -16,7 +16,11 @@ export function ImageField({
   onChange,
   altError,
   help,
+  withAlt = true,
+  maxEdge = 1200,
 }: {
+  withAlt?: boolean;
+  maxEdge?: number;
   id: string;
   folder: string;
   path: string | null;
@@ -35,7 +39,7 @@ export function ImageField({
     setBusy(true);
     setError(null);
     try {
-      const { path: newPath } = await uploadImage(file, folder, 1200);
+      const { path: newPath } = await uploadImage(file, folder, maxEdge);
       onChange({ path: newPath, alt });
     } catch (e) {
       setError((e as Error).message);
@@ -86,7 +90,7 @@ export function ImageField({
           }}
         />
         {error && <p className="text-sm font-semibold text-magenta">{error}</p>}
-        {path && (
+        {path && withAlt && (
           <div>
             <label htmlFor={`${id}-alt`} className="mb-1 block text-sm font-semibold">
               Describe the photo <span className="text-magenta">*</span>

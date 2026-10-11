@@ -8,6 +8,8 @@ import { validateFields, type FieldErrors, type Values } from "@/lib/admin/valid
 import type { PageBlock } from "@/lib/types";
 import { BlocksEditor } from "./blocks-editor";
 import { describedBy, FieldShell, inputClass, Panel } from "./form-controls";
+import { GalleryUploader, type GalleryItem } from "./gallery-uploader";
+import { LinksEditor, type LinkItem } from "./links-editor";
 import { ImageField } from "./image-field";
 import { SaveBar } from "./save-bar";
 
@@ -145,13 +147,40 @@ function FieldInput({
           id={id}
           folder={field.folder}
           path={(value as string) ?? null}
-          alt={(values[field.altField] as string) ?? ""}
-          altError={errors[field.altField]}
+          alt={field.altField ? ((values[field.altField] as string) ?? "") : ""}
+          altError={field.altField ? errors[field.altField] : undefined}
+          withAlt={Boolean(field.altField)}
+          maxEdge={field.maxEdge}
           help={field.help}
           onChange={({ path, alt }) => {
             set(field.name, path);
-            set(field.altField, alt);
+            if (field.altField) set(field.altField, alt);
           }}
+        />
+      </FieldShell>
+    );
+  }
+
+  if (field.type === "links") {
+    return (
+      <FieldShell id={id} label={field.label} help={field.help} error={error}>
+        <LinksEditor name={field.name} value={(value as LinkItem[]) ?? []} onChange={(v) => set(field.name, v)} errors={errors} />
+      </FieldShell>
+    );
+  }
+
+  if (field.type === "gallery") {
+    return (
+      <FieldShell id={id} label={field.label} help={field.help} error={error}>
+        <GalleryUploader
+          folder={field.folder}
+          items={(value as GalleryItem[]) ?? []}
+          onChange={(v) => set(field.name, v)}
+          coverPath={null}
+          onCoverChange={() => {}}
+          errors={errors}
+          withConsent={false}
+          showCover={false}
         />
       </FieldShell>
     );

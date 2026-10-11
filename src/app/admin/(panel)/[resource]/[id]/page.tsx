@@ -31,16 +31,32 @@ export default async function ResourceEditPage({
     const { data } = await supabase.from(resource.table).select("*").eq("id", id).maybeSingle();
     if (!data) notFound();
     initial = data;
+    for (const field of resource.fields) {
+      if (field.type !== "gallery") continue;
+      const { data: rows } = await supabase.from(field.table).select("*").eq(field.foreignKey, id).order("sort_order");
+      initial[field.name] = (rows ?? []).map((r) => ({
+        key: r.id,
+        id: r.id,
+        path: r.path,
+        width: r.width,
+        height: r.height,
+        alt: r.alt,
+        caption: r.caption ?? "",
+        show_publicly: true,
+      }));
+    }
   } else {
     const { season } = await resolveSeason(seasonSlug);
     if (resource.seasonScoped && season) initial.season_id = season.id;
     if (resource.hasStatus) initial.status = "draft";
-    if (resource.key === "pages") initial.blocks = [];
+    for (const field of resource.fields) {
+      if (field.type === "blocks" || field.type === "links" || field.type === "gallery") initial[field.name] = [];
+    }
   }
 
   const options = await getRelationOptions((initial.season_id as string) ?? null);
   const title = isNew ? `Add ${resource.singular.toLowerCase()}` : String(initial[resource.titleField] ?? resource.singular);
-  const previewHref = !isNew && resource.key === "pages" ? `/admin/preview/pages/${id}` : null;
+  const previewHref = !isNew && ["pages", "startups", "news"].includes(resource.key) ? `/admin/preview/${resource.key}/${id}` : null;
   const trashed = Boolean(initial.deleted_at);
 
   return (

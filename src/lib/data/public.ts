@@ -4,6 +4,11 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { createSupabasePublicClient } from "@/lib/supabase/server";
 import type {
   AcademySession,
+  Announcement,
+  CompetitionResult,
+  Faq,
+  Sponsor,
+  Startup,
   BoardMember,
   Committee,
   EventImage,
@@ -192,3 +197,124 @@ export function computeImpact(events: EventWithRelations[], stats: SeasonStats |
       .filter((f) => f.value > 0),
   };
 }
+
+// ---------------------------------------------------------------------------
+// Phase 2: startups, competition, sponsors, news, FAQ, gallery
+// ---------------------------------------------------------------------------
+
+function normalizeStartup(row: Record<string, unknown>): Startup {
+  const s = row as unknown as Startup;
+  return { ...s, links: s.links ?? [], images: [...(s.images ?? [])].sort((a, b) => a.sort_order - b.sort_order) };
+}
+
+export const getStartups = (opts: { seasonId?: string; limit?: number } = {}) =>
+  safe<Startup[]>([], async () => {
+    let q = db().from("startups").select("*, images:startup_images(*)").order("name");
+    if (opts.seasonId) q = q.eq("season_id", opts.seasonId);
+    if (opts.limit) q = q.limit(opts.limit);
+    const { data, error } = await q;
+    if (error) throw error;
+    return (data ?? []).map(normalizeStartup);
+  });
+
+export const getStartupBySlug = (slug: string, client?: DB) =>
+  safe<Startup | null>(null, async () => {
+    const { data } = await db(client).from("startups").select("*, images:startup_images(*)").eq("slug", slug).maybeSingle();
+    return data ? normalizeStartup(data) : null;
+  });
+
+export const getStartupById = (id: string, client?: DB) =>
+  safe<Startup | null>(null, async () => {
+    const { data } = await db(client).from("startups").select("*, images:startup_images(*)").eq("id", id).maybeSingle();
+    return data ? normalizeStartup(data) : null;
+  });
+
+export const getPublishedStartupSlugs = () =>
+  safe<string[]>([], async () => {
+    const { data } = await db().from("startups").select("slug");
+    return (data ?? []).map((r) => r.slug as string);
+  });
+
+export const getSponsors = (seasonId: string) =>
+  safe<Sponsor[]>([], async () => {
+    const { data, error } = await db().from("sponsors").select("*").eq("season_id", seasonId).order("sort_order").order("name");
+    if (error) throw error;
+    return (data ?? []) as Sponsor[];
+  });
+
+export const getAnnouncements = (limit?: number) =>
+  safe<Announcement[]>([], async () => {
+    let q = db().from("announcements").select("id, title, slug, body, published_at, created_at").order("published_at", { ascending: false, nullsFirst: false });
+    if (limit) q = q.limit(limit);
+    const { data, error } = await q;
+    if (error) throw error;
+    return (data ?? []) as Announcement[];
+  });
+
+export const getAnnouncementBySlug = (slug: string, client?: DB) =>
+  safe<Announcement | null>(null, async () => {
+    const { data } = await db(client).from("announcements").select("id, title, slug, body, published_at, created_at").eq("slug", slug).maybeSingle();
+    return (data as Announcement) ?? null;
+  });
+
+export const getAnnouncementSlugs = () =>
+  safe<string[]>([], async () => {
+    const { data } = await db().from("announcements").select("slug");
+    return (data ?? []).map((r) => r.slug as string);
+  });
+
+export const getFaqs = () =>
+  safe<Faq[]>([], async () => {
+    const { data, error } = await db().from("faqs").select("id, question, answer, sort_order").order("sort_order").order("question");
+    if (error) throw error;
+    return (data ?? []) as Faq[];
+  });
+
+export type Competition = {
+  season: Season;
+  event: EventWithRelations | null;
+  results: CompetitionResult[];
+};
+
+/** The competition section is public only when the season's flag is on (RLS enforces results too). */
+export async function getCompetition(season: Season): Promise<Competition | null> {
+  if (!season.competition_published) return null;
+  return safe<Competition | null>(null, async () => {
+    const { data: ev } = await db()
+      .from("events")
+      .select(EVENT_SELECT)
+      .eq("season_id", season.id)
+      .eq("type", "competition_day")
+      .order("date", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const event = ev ? normalizeEvent(ev) : null;
+    let results: CompetitionResult[] = [];
+    if (event) {
+      const { data } = await db()
+        .from("competition_results")
+        .select("id, placement, award, judges_note, startup:startups(id, name, slug, tagline, logo_path)")
+        .eq("event_id", event.id)
+        .order("placement", { ascending: true, nullsFirst: false });
+      results = ((data ?? []) as unknown as CompetitionResult[]).filter((r) => r.startup);
+    }
+    return { season, event, results };
+  });
+}
+
+export type GalleryPhoto = EventImage & { event: { title: string; slug: string; date: string | null } };
+
+export const getGalleryPhotos = (opts: { seasonId?: string; limit?: number } = {}) =>
+  safe<GalleryPhoto[]>([], async () => {
+    // Inner join on events: RLS hides photos of unpublished events, and this drops them.
+    let q = db()
+      .from("event_images")
+      .select("*, event:events!event_images_event_id_fkey!inner(title, slug, date, season_id)")
+      .eq("show_publicly", true)
+      .order("created_at", { ascending: false });
+    if (opts.seasonId) q = q.eq("event.season_id", opts.seasonId);
+    if (opts.limit) q = q.limit(opts.limit);
+    const { data, error } = await q;
+    if (error) throw error;
+    return (data ?? []) as GalleryPhoto[];
+  });

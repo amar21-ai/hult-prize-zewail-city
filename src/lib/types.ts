@@ -141,3 +141,62 @@ export type SiteSettings = {
   contact_email: string | null;
   social_links: { network: string; url: string }[];
 };
+
+export type StartupImage = {
+  id: string;
+  startup_id: string;
+  path: string;
+  width: number | null;
+  height: number | null;
+  alt: string;
+  caption: string | null;
+  sort_order: number;
+};
+
+export type Startup = {
+  id: string;
+  season_id: string;
+  name: string;
+  slug: string;
+  tagline: string | null;
+  problem: string | null;
+  solution: string | null;
+  description: string | null;
+  stage: string | null;
+  schools: string | null;
+  member_names: string | null;
+  logo_path: string | null;
+  links: { label: string; url: string }[];
+  status: ContentStatus;
+  show_publicly: boolean;
+  images: StartupImage[];
+};
+
+export type Sponsor = {
+  id: string;
+  season_id: string;
+  name: string;
+  logo_path: string | null;
+  tier: string | null;
+  website: string | null;
+  sort_order: number;
+};
+
+export type Announcement = {
+  id: string;
+  title: string;
+  slug: string;
+  body: string | null;
+  published_at: string | null;
+  created_at: string;
+};
+
+export type Faq = { id: string; question: string; answer: string; sort_order: number };
+
+export type CompetitionResult = {
+  id: string;
+  placement: number | null;
+  award: string | null;
+  judges_note: string | null;
+  startup: Pick<Startup, "id" | "name" | "slug" | "tagline" | "logo_path">;
+};

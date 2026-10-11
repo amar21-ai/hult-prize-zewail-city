@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
 import { EmptyState } from "@/components/site/empty-state";
 import { EventCard } from "@/components/site/event-card";
+import { SponsorLogo } from "@/components/site/sponsor-logo";
+import { StartupCard } from "@/components/site/startup-card";
 import { Squiggle } from "@/components/ui/squiggle";
 import { ButtonLink } from "@/components/ui/button";
 import { Stamp } from "@/components/ui/stamp";
@@ -10,10 +12,16 @@ import {
   getCurrentSeason,
   getEvents,
   getSeasonStats,
+  getAnnouncements,
   getSiteSettings,
+  getSponsors,
+  getStartups,
   getTeam,
+  type TeamGroup,
 } from "@/lib/data/public";
-import { formatNumber } from "@/lib/format";
+import { formatDate, formatNumber } from "@/lib/format";
+import { excerpt } from "@/lib/text";
+import type { EventWithRelations, SeasonStats, Sponsor } from "@/lib/types";
 import { getDictionary } from "@/lib/i18n";
 
 const t = getDictionary();
@@ -22,9 +30,15 @@ export const revalidate = 3600;
 
 export default async function HomePage() {
   const [season, settings] = await Promise.all([getCurrentSeason(), getSiteSettings()]);
-  const [events, stats, team] = season
-    ? await Promise.all([getEvents({ seasonId: season.id }), getSeasonStats(season.id), getTeam(season.id)])
-    : [[], null, []];
+  const [[events, stats, team, sponsors], news, allStartups] = await Promise.all([
+    season
+      ? Promise.all([getEvents({ seasonId: season.id }), getSeasonStats(season.id), getTeam(season.id), getSponsors(season.id)])
+      : Promise.resolve([[], null, [], []] as [EventWithRelations[], SeasonStats | null, TeamGroup[], Sponsor[]]),
+    getAnnouncements(3),
+    getStartups(),
+  ]);
+  // Featured: this season's public startups first, then earlier ones.
+  const startups = [...allStartups].sort((a, b) => Number(b.season_id === season?.id) - Number(a.season_id === season?.id)).slice(0, 3);
 
   const impact = computeImpact(events, stats);
   const now = Date.now();
@@ -163,6 +177,57 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* News */}
+      {news.length > 0 && (
+        <section aria-labelledby="home-news" className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="home-news" className="text-4xl font-extrabold text-indigo sm:text-6xl">
+              {t.news.latest}
+            </h2>
+            <Link href="/news" className="inline-flex min-h-11 items-center gap-1.5 text-lg font-bold text-magenta hover:underline">
+              {t.news.allNews} <ArrowRight />
+            </Link>
+          </div>
+          <ul className="mt-8 grid gap-5 md:grid-cols-3">
+            {news.map((p, i) => (
+              <li key={p.id}>
+                <Link
+                  href={`/news/${p.slug}`}
+                  className={`sticker group flex h-full flex-col p-5 transition-transform hover:-translate-y-1 ${i === 0 ? "bg-lavender" : "bg-white"}`}
+                >
+                  <time dateTime={p.published_at ?? p.created_at} className="text-sm font-bold text-magenta">
+                    {formatDate(p.published_at ?? p.created_at)}
+                  </time>
+                  <h3 className="mt-2 text-2xl font-extrabold text-indigo group-hover:underline">{p.title}</h3>
+                  {p.body && <p className="mt-2 text-ink/80">{excerpt(p.body, 120)}</p>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Featured startups */}
+      {startups.length > 0 && (
+        <section aria-labelledby="home-startups" className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="home-startups" className="text-4xl font-extrabold text-indigo sm:text-6xl">
+              {t.startups.featured}
+            </h2>
+            <Link href="/startups" className="inline-flex min-h-11 items-center gap-1.5 text-lg font-bold text-magenta hover:underline">
+              {t.startups.allStartups} <ArrowRight />
+            </Link>
+          </div>
+          <ul className="mt-8 grid gap-6 md:grid-cols-3">
+            {startups.map((s, i) => (
+              <li key={s.id} className={i === 1 ? "md:mt-10" : ""}>
+                <StartupCard startup={s} index={i} headingLevel="h3" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* Academy + team teasers */}
       <section className="mx-auto mt-20 grid max-w-7xl gap-6 px-4 sm:px-6 md:grid-cols-[1.3fr_1fr]">
         <Link href="/academy" className="sticker group block -rotate-1 bg-pink p-6 transition-transform hover:rotate-0 sm:p-10">
@@ -181,6 +246,25 @@ export default async function HomePage() {
           </Link>
         )}
       </section>
+
+      {/* Sponsors strip */}
+      {sponsors.length > 0 && (
+        <section aria-labelledby="home-sponsors" className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+          <h2 id="home-sponsors" className="text-sm font-extrabold tracking-[0.14em] text-magenta uppercase">
+            {t.sponsors.strip}
+          </h2>
+          <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {sponsors.slice(0, 12).map((s) => (
+              <li key={s.id}>
+                <SponsorLogo sponsor={s} />
+              </li>
+            ))}
+          </ul>
+          <Link href="/sponsors" className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-bold text-indigo hover:underline">
+            {t.sponsors.title} <ArrowRight size={20} />
+          </Link>
+        </section>
+      )}
 
       {events.length === 0 && (
         <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">

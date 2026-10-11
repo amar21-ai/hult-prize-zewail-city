@@ -1,6 +1,19 @@
 import { E2E, service } from "./env";
 
-const TOUCHED_TABLES = ["events", "event_images", "event_people", "people", "profiles"];
+const TOUCHED_TABLES = [
+  "events",
+  "event_images",
+  "event_people",
+  "people",
+  "profiles",
+  "startups",
+  "startup_images",
+  "competition_results",
+  "announcements",
+  "sponsors",
+  "faqs",
+  "seasons",
+];
 
 /** Remove everything the tests created: events, photos, people, accounts, audit rows. */
 export async function cleanup() {
@@ -18,6 +31,22 @@ export async function cleanup() {
   }
   if (events?.length) await db.from("events").delete().in("id", events.map((e) => e.id));
   await db.from("people").delete().like("name", `${E2E.prefix}%`);
+
+  const { data: startups } = await db.from("startups").select("id").like("name", `${E2E.prefix}%`);
+  for (const s of startups ?? []) {
+    const { data: imgs } = await db.from("startup_images").select("path").eq("startup_id", s.id);
+    if (imgs?.length) await db.storage.from("media").remove(imgs.map((i) => i.path));
+  }
+  if (startups?.length) await db.from("startups").delete().in("id", startups.map((s) => s.id));
+  await db.from("announcements").delete().like("title", `${E2E.prefix}%`);
+  await db.from("sponsors").delete().like("name", `${E2E.prefix}%`);
+  await db.from("faqs").delete().like("question", `${E2E.prefix}%`);
+  await db.from("contact_messages").delete().like("email", "%@hult-zc.test");
+
+  // The competition toggle is restored to what it was before the run.
+  if (process.env.E2E_COMPETITION_WAS !== undefined) {
+    await db.from("seasons").update({ competition_published: process.env.E2E_COMPETITION_WAS === "true" }).eq("is_current", true);
+  }
 
   // Audit rows go before the accounts: deleting a user nulls actor_id.
   if (testUserIds.length) await db.from("audit_log").delete().in("actor_id", testUserIds);

@@ -291,3 +291,37 @@ test("storage: staff upload to media, visitors cannot", async () => {
     /row-level security/,
   );
 });
+
+test("phase 2: drafts of news, sponsors and FAQ stay private", async () => {
+  const sid = await seasonId();
+  await as(users.editor, "insert into public.announcements (title, slug, status) values ('Draft news', 'draft-news', 'draft'), ('Live news', 'live-news', 'published')");
+  await as(users.editor, "insert into public.sponsors (season_id, name, status) values ($1, 'Draft sponsor', 'draft'), ($1, 'Live sponsor', 'published')", [sid]);
+  await as(users.editor, "insert into public.faqs (question, answer, status) values ('Draft q', 'a', 'draft'), ('Live q', 'a', 'published')");
+  assert.deepEqual((await as(null, "select slug from public.announcements")).rows.map((r) => r.slug), ["live-news"]);
+  assert.deepEqual((await as(null, "select name from public.sponsors")).rows.map((r) => r.name), ["Live sponsor"]);
+  assert.deepEqual((await as(null, "select question from public.faqs")).rows.map((r) => r.question), ["Live q"]);
+});
+
+test("phase 2: startup photos follow the startup's consent", async () => {
+  const sid = await seasonId();
+  const { rows } = await db.query(
+    `insert into public.startups (season_id, name, slug, status, show_publicly) values
+     ($1, 'Photo hidden', 'photo-hidden', 'published', false),
+     ($1, 'Photo shown', 'photo-shown', 'published', true) returning id, slug`,
+    [sid],
+  );
+  for (const r of rows) {
+    await as(users.editor, "insert into public.startup_images (startup_id, path, alt) values ($1, 'startups/x.webp', $2)", [r.id, r.slug]);
+  }
+  const visible = await as(null, "select alt from public.startup_images where alt in ('photo-hidden', 'photo-shown')");
+  assert.deepEqual(visible.rows.map((r) => r.alt), ["photo-shown"]);
+});
+
+test("phase 2: contact messages are write-only for the public and private to staff", async () => {
+  await db.query("insert into public.contact_messages (name, email, message) values ('Visitor', 'v@example.com', 'Hello there')");
+  assert.equal((await as(null, "select * from public.contact_messages")).rows.length, 0);
+  assert.equal((await as(users.stranger, "select * from public.contact_messages")).rows.length, 0);
+  assert.equal((await as(users.editor, "select * from public.contact_messages")).rows.length, 1);
+  const del = await as(users.editor, "delete from public.contact_messages");
+  assert.equal(del.affectedRows, 0, "only admins delete messages");
+});

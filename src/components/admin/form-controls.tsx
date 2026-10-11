@@ -29,7 +29,10 @@ export function FieldShell({
             *
           </span>
         ) : (
-          <span className="ms-2 text-sm font-normal text-ink/70">optional</span>
+          <>
+            {" "}
+            <span className="ms-1 text-sm font-normal text-ink/70">(optional)</span>
+          </>
         )}
       </label>
       {help && (

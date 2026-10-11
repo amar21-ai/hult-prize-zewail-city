@@ -43,20 +43,86 @@ export async function saveResource(
     else if (!id) data.status = resource.defaultStatus;
   }
 
-  const supabase = await createSupabaseServerClient();
+  // Gallery fields live in a child table, not on the row itself.
+  const galleries = resource.fields.filter((f) => f.type === "gallery");
+  for (const g of galleries) delete data[g.name];
 
-  if (id) {
-    const { error } = await supabase.from(resource.table).update(data).eq("id", id);
+  const supabase = await createSupabaseServerClient();
+  let rowId = id;
+
+  if (rowId) {
+    const { error } = await supabase.from(resource.table).update(data).eq("id", rowId);
     if (error) return { ok: false, error: friendlyDbError(error) };
-    refreshSite();
-    return { ok: true, id };
+  } else {
+    if (resource.slugFrom) data.slug = uniqueSlug(String(data[resource.slugFrom] ?? resource.singular));
+    const { data: row, error } = await supabase.from(resource.table).insert(data).select("id").single();
+    if (error) return { ok: false, error: friendlyDbError(error) };
+    rowId = row.id as string;
   }
 
-  if (resource.slugFrom) data.slug = uniqueSlug(String(data[resource.slugFrom] ?? resource.singular));
-  const { data: row, error } = await supabase.from(resource.table).insert(data).select("id").single();
-  if (error) return { ok: false, error: friendlyDbError(error) };
+  let warning: string | undefined;
+  for (const g of galleries) {
+    if (g.type !== "gallery") continue;
+    const images = validateFields([g], values).data[g.name] as GalleryRow[];
+    const result = await syncGallery(supabase, g.table, g.foreignKey, rowId, images);
+    if (!result.ok) return result;
+    warning = result.message ?? warning;
+  }
+
+  if (intent === "publish") await stampPublishedAt(supabase, resource.table, rowId);
+
   refreshSite();
-  return { ok: true, id: row.id as string };
+  return { ok: true, id: rowId, message: warning };
+}
+
+type GalleryRow = { id?: string; path: string; width: number | null; height: number | null; alt: string; caption: string };
+type Client = Awaited<ReturnType<typeof createSupabaseServerClient>>;
+
+/** Make the child photo table match the submitted list: remove, update, insert, reorder. */
+async function syncGallery(
+  supabase: Client,
+  table: string,
+  foreignKey: string,
+  parentId: string,
+  images: GalleryRow[],
+): Promise<ActionResult> {
+  const { data: existing } = await supabase.from(table).select("id, path").eq(foreignKey, parentId);
+  const keep = new Set(images.map((i) => i.id).filter(Boolean));
+  const dropped = (existing ?? []).filter((r) => !keep.has(r.id));
+  let message: string | undefined;
+  if (dropped.length) {
+    const { count } = await supabase
+      .from(table)
+      .delete({ count: "exact" })
+      .in(
+        "id",
+        dropped.map((d) => d.id),
+      );
+    if ((count ?? 0) < dropped.length) message = "Some photos weren't removed: editors can only remove photos they uploaded.";
+    else await supabase.storage.from("media").remove(dropped.map((d) => d.path));
+  }
+  for (const [index, img] of images.entries()) {
+    const values = {
+      [foreignKey]: parentId,
+      path: img.path,
+      width: img.width,
+      height: img.height,
+      alt: img.alt,
+      caption: img.caption || null,
+      sort_order: index,
+    };
+    const { error } = img.id
+      ? await supabase.from(table).update(values).eq("id", img.id)
+      : await supabase.from(table).insert(values);
+    if (error) return { ok: false, error: friendlyDbError(error) };
+  }
+  return { ok: true, message };
+}
+
+/** News posts get a publish date the first time they go live. */
+async function stampPublishedAt(supabase: Client, table: string, id: string) {
+  if (table !== "announcements") return;
+  await supabase.from(table).update({ published_at: new Date().toISOString() }).eq("id", id).is("published_at", null);
 }
 
 export async function setStatus(table: string, id: string, status: "draft" | "published"): Promise<ActionResult> {
@@ -65,6 +131,7 @@ export async function setStatus(table: string, id: string, status: "draft" | "pu
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from(table).update({ status }).eq("id", id);
   if (error) return { ok: false, error: friendlyDbError(error) };
+  if (status === "published") await stampPublishedAt(supabase, table, id);
   refreshSite();
   return { ok: true, message: status === "published" ? "Published." : "Moved back to draft." };
 }

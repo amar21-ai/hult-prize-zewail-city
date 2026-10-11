@@ -2,16 +2,17 @@ import Link from "next/link";
 import { getSiteSettings } from "@/lib/data/public";
 import { getDictionary } from "@/lib/i18n";
 import { SOCIAL_LABELS, type SocialNetwork } from "@/lib/social";
+import { getNavigation } from "./site-header";
 
 const t = getDictionary();
 
 export async function SiteFooter() {
-  const settings = await getSiteSettings();
+  const [settings, nav] = await Promise.all([getSiteSettings(), getNavigation()]);
   const socials = settings?.social_links ?? [];
 
   return (
     <footer className="mt-24 border-t-[3px] border-ink bg-indigo text-white">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <p className="font-display text-4xl leading-none font-extrabold sm:text-6xl">
             Hult Prize
@@ -19,6 +20,17 @@ export async function SiteFooter() {
           </p>
           {settings?.footer_text && <p className="mt-4 max-w-prose text-white/85">{settings.footer_text}</p>}
         </div>
+        <nav aria-label="Footer">
+          <ul className="grid grid-cols-2 gap-x-6">
+            {[...nav.primary, ...nav.secondary].map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="inline-flex min-h-11 items-center font-semibold hover:text-pink hover:underline">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div className="flex flex-col items-start gap-3 md:items-end">
           {settings?.contact_email && (
             <a href={`mailto:${settings.contact_email}`} className="inline-flex min-h-11 items-center text-lg font-bold underline underline-offset-4 hover:text-pink">

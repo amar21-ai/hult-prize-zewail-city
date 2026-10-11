@@ -84,6 +84,11 @@ export default async function ResourceListPage({
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="text-lg font-bold">{String(row[resource.titleField] ?? "Untitled")}</span>
                     <StatusPill status={row.status} />
+                    {resource.key === "startups" && !row.show_publicly && (
+                      <span className="rounded-md border-2 border-magenta px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-magenta">
+                        No consent yet: hidden
+                      </span>
+                    )}
                   </span>
                   {subtitle && <span className="mt-0.5 block text-sm text-ink/70">{subtitle}</span>}
                 </Link>

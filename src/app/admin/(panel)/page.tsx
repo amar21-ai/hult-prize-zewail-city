@@ -12,7 +12,18 @@ const t = getDictionary();
 
 export const metadata = { title: t.admin.dashboard };
 
-const DRAFT_TABLES = ["events", "academy_sessions", "people", "board_members", "committees", "pages"] as const;
+const DRAFT_TABLES = [
+  "events",
+  "academy_sessions",
+  "startups",
+  "announcements",
+  "sponsors",
+  "faqs",
+  "people",
+  "board_members",
+  "committees",
+  "pages",
+] as const;
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const profile = await requireStaff();
@@ -83,6 +94,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <section aria-label="Quick add" className="flex flex-wrap gap-3">
         <ButtonLink href="/admin/events/new">
           <Plus /> Add event
+        </ButtonLink>
+        <ButtonLink href="/admin/news/new" variant="secondary">
+          <Plus /> Post news
         </ButtonLink>
         <ButtonLink href="/admin/people/new" variant="secondary">
           <Plus /> Add person

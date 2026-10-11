@@ -51,7 +51,7 @@ export function MobileMenu({
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="flex min-h-14 items-center font-display text-4xl font-extrabold text-white hover:text-pink"
+                  className="flex min-h-12 items-center font-display text-3xl font-extrabold text-white hover:text-pink"
                   style={{ paddingInlineStart: `${(i % 3) * 0.75}rem` }}
                 >
                   {item.label}

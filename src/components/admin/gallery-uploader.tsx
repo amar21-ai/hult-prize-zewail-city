@@ -33,7 +33,12 @@ export function GalleryUploader({
   coverPath,
   onCoverChange,
   errors,
+  withConsent = true,
+  showCover = true,
 }: {
+  showCover?: boolean;
+  /** Per-photo public consent. Off where the parent item has its own consent flag. */
+  withConsent?: boolean;
   folder: string;
   items: GalleryItem[];
   onChange: (items: GalleryItem[]) => void;
@@ -45,8 +50,8 @@ export function GalleryUploader({
   const [pending, setPending] = useState<Pending[]>([]);
   const [dragging, setDragging] = useState(false);
   // Consent must be given explicitly: unticked photos stay private.
-  const [consent, setConsent] = useState(false);
-  const privateCount = items.filter((i) => !i.show_publicly).length;
+  const [consent, setConsent] = useState(!withConsent);
+  const privateCount = withConsent ? items.filter((i) => !i.show_publicly).length : 0;
   // Keep the latest list for async uploads that finish one by one.
   const latest = useRef(items);
   latest.current = items;
@@ -73,7 +78,7 @@ export function GalleryUploader({
       const next = [...latest.current, ...ready];
       latest.current = next;
       onChange(next);
-      if (!latestCover.current) {
+      if (showCover && !latestCover.current) {
         latestCover.current = next[0].path;
         onCoverChange(next[0].path);
       }
@@ -155,6 +160,7 @@ export function GalleryUploader({
         />
       </div>
 
+      {withConsent && (
       <label className="flex min-h-11 items-start gap-3 rounded-xl bg-white p-3">
         <input
           type="checkbox"
@@ -170,6 +176,7 @@ export function GalleryUploader({
           </span>
         </span>
       </label>
+      )}
 
       {privateCount > 0 && (
         <p className="rounded-lg border-2 border-dashed border-magenta bg-white p-3 text-sm font-semibold">
@@ -209,7 +216,7 @@ export function GalleryUploader({
           label={(_, i) => `photo ${i + 1}`}
           renderItem={(item, i) => {
             const altError = errors[`images.${i}.alt`];
-            const isCover = coverPath === item.path;
+            const isCover = showCover && coverPath === item.path;
             return (
               <div className={`flex flex-col gap-3 rounded-xl border-2 bg-white p-3 sm:flex-row ${isCover ? "border-magenta" : "border-ink/20"}`}>
                 <div className="relative w-full shrink-0 sm:w-40">
@@ -248,6 +255,7 @@ export function GalleryUploader({
                     className={inputClass}
                   />
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    {showCover && (
                     <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
                       <input
                         type="radio"
@@ -258,6 +266,8 @@ export function GalleryUploader({
                       />
                       <Star size={18} /> Cover photo
                     </label>
+                    )}
+                    {withConsent && (
                     <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
                       <input
                         type="checkbox"
@@ -267,6 +277,7 @@ export function GalleryUploader({
                       />
                       Show publicly
                     </label>
+                    )}
                     <button
                       type="button"
                       onClick={() => remove(item)}

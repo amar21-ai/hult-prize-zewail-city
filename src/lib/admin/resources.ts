@@ -14,8 +14,12 @@ export type Field =
   | (Base & { type: "checkbox" })
   | (Base & { type: "select"; options: Option[] })
   | (Base & { type: "relation"; source: "seasons" | "committees" | "events"; emptyLabel?: string })
-  | (Base & { type: "image"; altField: string; folder: string })
-  | (Base & { type: "blocks" });
+  /** altField: column holding the description. Omit for logos (alt comes from the name). */
+  | (Base & { type: "image"; altField?: string; folder: string; maxEdge?: number })
+  | (Base & { type: "blocks" })
+  | (Base & { type: "links"; max?: number })
+  /** Child photo table (e.g. startup_images), synced after the row saves. */
+  | (Base & { type: "gallery"; table: string; foreignKey: string; folder: string });
 
 export type Resource = {
   key: string;
@@ -231,6 +235,138 @@ export const resources: Record<string, Resource> = {
         wide: true,
         help: "Each section has a heading and text. Drag to reorder. Markdown allowed in the text.",
       },
+    ],
+  },
+
+  startups: {
+    key: "startups",
+    table: "startups",
+    singular: "Startup",
+    plural: "Startups",
+    intro:
+      "Teams from the program. A startup appears publicly only when it is published AND the team agreed to be shown (the consent box).",
+    titleField: "name",
+    subtitleField: "tagline",
+    slugFrom: "name",
+    seasonScoped: true,
+    hasStatus: true,
+    defaultStatus: "draft",
+    duplicable: false,
+    order: [{ column: "name", ascending: true }],
+    publicPath: (row) => `/startups/${row.slug}`,
+    fields: [
+      seasonField,
+      {
+        name: "show_publicly",
+        label: "The team agreed to be shown publicly",
+        type: "checkbox",
+        help: "Required before the startup appears on the site. Ask the team first, including about member names and photos.",
+      },
+      { name: "name", label: "Startup name", type: "text", required: true, max: 100 },
+      { name: "tagline", label: "One-line tagline", type: "text", max: 160, help: "What they do in one sentence." },
+      { name: "logo_path", label: "Logo", type: "image", folder: "logos", maxEdge: 800, help: "PNG with a transparent background works best." },
+      { name: "problem", label: "Problem", type: "textarea", rows: 3, max: 1000 },
+      { name: "solution", label: "Solution", type: "textarea", rows: 3, max: 1000 },
+      { name: "description", label: "More about them", type: "markdown", rows: 5, max: 5000 },
+      { name: "stage", label: "Stage", type: "text", max: 60, placeholder: "e.g. Idea, Prototype, Pilot" },
+      { name: "schools", label: "Schools", type: "text", max: 200, help: "Comma-separated, e.g. Engineering, Science." },
+      { name: "member_names", label: "Team members", type: "textarea", rows: 2, max: 600, help: "Comma-separated names, as the team wants them shown." },
+      { name: "links", label: "Links", type: "links", max: 6, help: "Website, LinkedIn, demo video…" },
+      {
+        name: "images",
+        label: "Photos",
+        type: "gallery",
+        table: "startup_images",
+        foreignKey: "startup_id",
+        folder: "startups",
+        wide: true,
+        help: "Product shots, the team at work, the pitch.",
+      },
+    ],
+  },
+
+  sponsors: {
+    key: "sponsors",
+    table: "sponsors",
+    singular: "Sponsor",
+    plural: "Sponsors & partners",
+    intro: "Organisations supporting this season. Shown on the Sponsors page and in the strip on the home page.",
+    titleField: "name",
+    subtitleField: "tier",
+    seasonScoped: true,
+    hasStatus: true,
+    defaultStatus: "draft",
+    duplicable: false,
+    order: [
+      { column: "sort_order", ascending: true },
+      { column: "name", ascending: true },
+    ],
+    publicPath: () => "/sponsors",
+    fields: [
+      seasonField,
+      { name: "name", label: "Name", type: "text", required: true, max: 120 },
+      { name: "logo_path", label: "Logo", type: "image", folder: "logos", maxEdge: 800, help: "PNG with a transparent background works best." },
+      {
+        name: "tier",
+        label: "Tier",
+        type: "text",
+        max: 40,
+        placeholder: "e.g. Title sponsor, Partner",
+        help: "Sponsors with the same tier are grouped together. Leave empty for a general list.",
+      },
+      { name: "website", label: "Website", type: "url" },
+      { name: "sort_order", label: "Order", type: "number", min: 0, max: 999, help: "Lower numbers show first." },
+    ],
+  },
+
+  news: {
+    key: "news",
+    table: "announcements",
+    singular: "News post",
+    plural: "News",
+    intro: "Announcements and updates. The newest published posts also show on the home page.",
+    titleField: "title",
+    slugFrom: "title",
+    seasonScoped: false,
+    hasStatus: true,
+    defaultStatus: "draft",
+    duplicable: true,
+    order: [
+      { column: "published_at", ascending: false },
+      { column: "created_at", ascending: false },
+    ],
+    publicPath: (row) => `/news/${row.slug}`,
+    fields: [
+      { name: "title", label: "Headline", type: "text", required: true, max: 140 },
+      {
+        name: "body",
+        label: "Text",
+        type: "markdown",
+        rows: 10,
+        max: 20000,
+        wide: true,
+        help: "Use **bold**, lists with - , and [links](https://…). The date is set automatically when you publish.",
+      },
+    ],
+  },
+
+  faq: {
+    key: "faq",
+    table: "faqs",
+    singular: "Question",
+    plural: "FAQ",
+    intro: "Common questions, shown on the FAQ & contact page.",
+    titleField: "question",
+    seasonScoped: false,
+    hasStatus: true,
+    defaultStatus: "draft",
+    duplicable: false,
+    order: [{ column: "sort_order", ascending: true }],
+    publicPath: () => "/faq",
+    fields: [
+      { name: "question", label: "Question", type: "text", required: true, max: 200 },
+      { name: "answer", label: "Answer", type: "markdown", required: true, rows: 5, max: 4000 },
+      { name: "sort_order", label: "Order", type: "number", min: 0, max: 999, help: "Lower numbers show first." },
     ],
   },
 };

@@ -38,10 +38,48 @@ export function validateFields(fields: Field[], input: Values): { data: Values; 
       continue;
     }
 
+    if (f.type === "links") {
+      const links = (Array.isArray(raw) ? raw : [])
+        .map((l) => ({
+          label: String((l as Values)?.label ?? "").trim().slice(0, 60),
+          url: String((l as Values)?.url ?? "").trim(),
+        }))
+        .filter((l) => l.label || l.url);
+      links.forEach((l, i) => {
+        if (!URL_RE.test(l.url)) errors[`${f.name}.${i}.url`] = "Use a full link starting with https://";
+        if (!l.label) errors[`${f.name}.${i}.label`] = "Give the link a name, e.g. Website.";
+      });
+      if (f.max && links.length > f.max) errors[f.name] = `At most ${f.max} links.`;
+      data[f.name] = links;
+      continue;
+    }
+
+    if (f.type === "gallery") {
+      const images = (Array.isArray(raw) ? raw : []).map((img) => {
+        const v = img as Values;
+        return {
+          id: typeof v.id === "string" && UUID_RE.test(v.id) ? v.id : undefined,
+          path: String(v.path ?? ""),
+          width: Number.isInteger(v.width) ? (v.width as number) : null,
+          height: Number.isInteger(v.height) ? (v.height as number) : null,
+          alt: String(v.alt ?? "").trim().slice(0, 300),
+          caption: String(v.caption ?? "").trim().slice(0, 300),
+        };
+      });
+      images.forEach((img, i) => {
+        if (!img.path.startsWith(`${f.folder}/`) || img.path.includes("..") || !/^[a-z0-9/_.-]+$/i.test(img.path)) {
+          errors[`${f.name}.${i}.path`] = "Upload this photo again.";
+        }
+        if (!img.alt) errors[`images.${i}.alt`] = "Describe this photo.";
+      });
+      data[f.name] = images.slice(0, 100);
+      continue;
+    }
+
     if (blank(raw)) {
       if (f.required) errors[f.name] = `${f.label} is required.`;
       data[f.name] = null;
-      if (f.type === "image") data[f.altField] = null;
+      if (f.type === "image" && f.altField) data[f.altField] = null;
       continue;
     }
 
@@ -96,11 +134,13 @@ export function validateFields(fields: Field[], input: Values): { data: Values; 
       }
       case "image": {
         const path = String(value);
-        const alt = String(input[f.altField] ?? "").trim();
         if (!/^[a-z0-9/_.-]+$/i.test(path) || path.includes("..")) errors[f.name] = "Upload the photo again.";
-        if (!alt) errors[f.altField] = "Describe the photo for people using screen readers.";
         data[f.name] = path;
-        data[f.altField] = alt.slice(0, 300);
+        if (f.altField) {
+          const alt = String(input[f.altField] ?? "").trim();
+          if (!alt) errors[f.altField] = "Describe the photo for people using screen readers.";
+          data[f.altField] = alt.slice(0, 300);
+        }
         break;
       }
     }

@@ -74,8 +74,12 @@ supabase/
 
 ## Admin architecture
 
-- **Simple content types** (people, academy, committees, team, pages) are driven by `src/lib/admin/resources.ts`. One config entry gives a list page, a form with inline validation, draft/publish, duplicate and trash. Validation runs in the browser and again on the server, from the same code (`validate.ts`).
+- **Simple content types** (people, academy, committees, team, pages, startups, sponsors, news, FAQ) are driven by `src/lib/admin/resources.ts`. One config entry gives a list page, a form with inline validation, draft/publish, duplicate and trash. Validation runs in the browser and again on the server, from the same code (`validate.ts`).
 - **Events** have a custom flow (`src/app/admin/(panel)/events`): type picker, reorderable points, speakers (pick or create inline), photo uploader (multi-file, compressed on device, required alt text, reorder, cover, per-photo public consent), numbers.
+- **Startups**: public only when `status = published` AND `show_publicly` (team consent). Their photos (`startup_images`) follow the same rule via RLS. The config's `gallery` field type syncs the child photo table on save.
+- **Competition**: `/admin/competition` picks the season's competition-day event, edits finalists/results, and toggles `seasons.competition_published` (admins only). Until then `/competition` returns 404 and results are blocked by RLS.
+- **Contact form** (`src/app/(public)/faq/actions.ts`): honeypot field, minimum fill time, server-side validation, rate limit of 3 messages per hashed IP per hour and 60 site-wide, stored via the service client (anon has no insert policy). Messages appear in `/admin/messages`; if `CONTACT_NOTIFY_EMAIL` and Resend are set, an alert email is sent too.
+- **News** posts get `published_at` stamped the first time they're published.
 - **Writes** go through server actions using the signed-in user's client, so RLS and the audit trigger see the real user. The service-role client is only used for user management (invites, removal) and the export.
 - **Invites** generate a one-time link (`generateLink`). If `RESEND_API_KEY` + `EMAIL_FROM` are set, it's emailed; otherwise the admin copies it from the Users page.
 - **Public pages** are static with `revalidate = 3600`; every admin write calls `revalidatePath("/", "layout")` so changes appear immediately.
