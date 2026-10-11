@@ -150,7 +150,7 @@ export const getTeam = (seasonId: string) =>
     if (cErr || mErr) throw cErr ?? mErr;
     const all = (members ?? []) as BoardMember[];
     const byLead = (a: BoardMember, b: BoardMember) => Number(b.is_lead) - Number(a.is_lead) || a.sort_order - b.sort_order;
-    const groups: TeamGroup[] = [{ committee: null, members: all.filter((m) => !m.committee_id).sort(byLead) }];
+    const groups: TeamGroup[] = [{ committee: null, members: all.filter((m) => !m.committee_id) }];
     for (const c of (committees ?? []) as Committee[]) {
       groups.push({ committee: c, members: all.filter((m) => m.committee_id === c.id).sort(byLead) });
     }

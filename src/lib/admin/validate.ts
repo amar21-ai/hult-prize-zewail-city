@@ -1,4 +1,4 @@
-import type { Field } from "./resources";
+import type { Field, Resource } from "./resources";
 
 export type Values = Record<string, unknown>;
 export type FieldErrors = Record<string, string>;
@@ -14,6 +14,13 @@ const blank = (v: unknown) => v === undefined || v === null || (typeof v === "st
  * browser for inline errors and again on the server, which is the one that counts.
  * Unknown keys are dropped, so clients can't write columns that aren't in the config.
  */
+/** Field checks plus the resource's own cross-field rules (only once the fields themselves are valid). */
+export function validateResource(resource: Resource, input: Values): { data: Values; errors: FieldErrors } {
+  const result = validateFields(resource.fields, input);
+  if (!Object.keys(result.errors).length && resource.check) Object.assign(result.errors, resource.check(result.data));
+  return result;
+}
+
 export function validateFields(fields: Field[], input: Values): { data: Values; errors: FieldErrors } {
   const data: Values = {};
   const errors: FieldErrors = {};

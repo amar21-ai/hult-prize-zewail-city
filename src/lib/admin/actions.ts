@@ -6,7 +6,7 @@ import { uniqueSlug } from "@/lib/slug";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getResource, TRASHABLE } from "./resources";
 import { friendlyDbError, type ActionResult, type SaveIntent } from "./errors";
-import { validateFields, type Values } from "./validate";
+import { validateFields, validateResource, type Values } from "./validate";
 
 export type { ActionResult, SaveIntent };
 
@@ -32,7 +32,7 @@ export async function saveResource(
   if (!resource) return { ok: false, error: "Unknown content type." };
   if (id && !UUID_RE.test(id)) return { ok: false, error: "Unknown item." };
 
-  const { data, errors } = validateFields(resource.fields, values);
+  const { data, errors } = validateResource(resource, values);
   if (Object.keys(errors).length) {
     return { ok: false, error: "Some fields need attention.", fieldErrors: errors };
   }

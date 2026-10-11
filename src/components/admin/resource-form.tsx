@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { saveResource, type SaveIntent } from "@/lib/admin/actions";
 import { getResource, type Field, type Option } from "@/lib/admin/resources";
-import { validateFields, type FieldErrors, type Values } from "@/lib/admin/validate";
+import { validateResource, type FieldErrors, type Values } from "@/lib/admin/validate";
 import type { PageBlock } from "@/lib/types";
 import { BlocksEditor } from "./blocks-editor";
 import { describedBy, FieldShell, inputClass, Panel } from "./form-controls";
@@ -45,7 +45,7 @@ export function ResourceForm({
   async function save(intent: SaveIntent) {
     setMessage(null);
     setFormError(null);
-    const check = validateFields(resource.fields, values);
+    const check = validateResource(resource, values);
     if (Object.keys(check.errors).length) {
       setErrors(check.errors);
       setFormError("Some fields need attention.");

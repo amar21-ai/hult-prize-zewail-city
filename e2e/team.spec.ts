@@ -24,8 +24,11 @@ test("board members save with an empty Order, and Add another keeps the committe
 
   await page.getByLabel("Full name").fill(head);
   await page.getByLabel("Role").fill("Media & Content Coordinator");
-  await page.getByRole("combobox", { name: /^Committee/ }).selectOption(committeeId);
+  // A head without a committee is refused (it would land at the top of the chart).
   await page.getByText("Committee head", { exact: true }).click();
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByText("Pick the committee this person heads, or untick Committee head.")).toBeVisible();
+  await page.getByRole("combobox", { name: /^Committee/ }).selectOption(committeeId);
   await page.locator("#f-photo_path").setInputFiles({ name: "face.png", mimeType: "image/png", buffer: makePng(900, 600, [216, 27, 122]) });
   // A wide photo opens the square cropper: move it, then confirm.
   const cropper = page.getByRole("dialog", { name: "Position the photo" });

@@ -38,6 +38,8 @@ export type Resource = {
   duplicable: boolean;
   order: { column: string; ascending: boolean }[];
   fields: Field[];
+  /** Rules that involve more than one field. Runs after the field checks, on the client and the server. */
+  check?: (data: Record<string, unknown>) => Record<string, string>;
   /** Public page to look at after saving. */
   publicPath?: (row: Record<string, unknown>) => string;
 };
@@ -190,6 +192,8 @@ export const resources: Record<string, Resource> = {
       { column: "name", ascending: true },
     ],
     publicPath: () => "/team",
+    check: (d): Record<string, string> =>
+      d.is_lead && !d.committee_id ? { committee_id: "Pick the committee this person heads, or untick Committee head." } : {},
     fields: [
       seasonField,
       { name: "name", label: "Full name", type: "text", required: true, max: 120 },
