@@ -22,7 +22,7 @@ export async function SiteFooter() {
         </div>
         <nav aria-label="Footer">
           <ul className="grid grid-cols-2 gap-x-6">
-            {[...nav.primary, ...nav.secondary].map((item) => (
+            {[...nav.primary, { href: "/find-a-team", label: t.findTeam.navCta }, ...nav.secondary].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="inline-flex min-h-11 items-center font-semibold hover:text-pink hover:underline">
                   {item.label}

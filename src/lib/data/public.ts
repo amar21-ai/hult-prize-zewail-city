@@ -9,6 +9,7 @@ import type {
   Faq,
   Sponsor,
   Startup,
+  TeamSeeker,
   BoardMember,
   Committee,
   EventImage,
@@ -29,13 +30,19 @@ type DB = SupabaseClient;
 
 const db = (client?: DB) => client ?? createSupabasePublicClient();
 
+/**
+ * Fallback only when Supabase isn't configured (local dev without keys).
+ * Real errors are rethrown on purpose: a failed build then stops instead of
+ * shipping empty pages, and a failed background refresh keeps serving the
+ * last good version of the page instead of replacing it with an empty one.
+ */
 async function safe<T>(fallback: T, run: () => Promise<T>): Promise<T> {
   if (!isSupabaseConfigured) return fallback;
   try {
     return await run();
   } catch (error) {
     console.error("[data]", error);
-    return fallback;
+    throw error;
   }
 }
 
@@ -68,19 +75,22 @@ export const getSeasons = () =>
 
 export const getCurrentSeason = () =>
   safe<Season | null>(null, async () => {
-    const { data } = await db().from("seasons").select("*").eq("is_current", true).maybeSingle();
+    const { data, error } = await db().from("seasons").select("*").eq("is_current", true).maybeSingle();
+    if (error) throw error;
     return (data as Season) ?? null;
   });
 
 export const getSeasonBySlug = (slug: string) =>
   safe<Season | null>(null, async () => {
-    const { data } = await db().from("seasons").select("*").eq("slug", slug).maybeSingle();
+    const { data, error } = await db().from("seasons").select("*").eq("slug", slug).maybeSingle();
+    if (error) throw error;
     return (data as Season) ?? null;
   });
 
 export const getSeasonStats = (seasonId: string) =>
   safe<SeasonStats | null>(null, async () => {
-    const { data } = await db().from("season_stats").select("*").eq("season_id", seasonId).maybeSingle();
+    const { data, error } = await db().from("season_stats").select("*").eq("season_id", seasonId).maybeSingle();
+    if (error) throw error;
     return (data as SeasonStats) ?? null;
   });
 
@@ -109,7 +119,8 @@ export const getEventById = (id: string, client?: DB) =>
 
 export const getPublishedEventSlugs = () =>
   safe<string[]>([], async () => {
-    const { data } = await db().from("events").select("slug");
+    const { data, error } = await db().from("events").select("slug");
+    if (error) throw error;
     return (data ?? []).map((r) => r.slug as string);
   });
 
@@ -132,10 +143,11 @@ export type TeamGroup = { committee: Committee | null; members: BoardMember[] };
 export const getTeam = (seasonId: string) =>
   safe<TeamGroup[]>([], async () => {
     const client = db();
-    const [{ data: committees }, { data: members }] = await Promise.all([
+    const [{ data: committees, error: cErr }, { data: members, error: mErr }] = await Promise.all([
       client.from("committees").select("*").eq("season_id", seasonId).order("sort_order"),
       client.from("board_members").select("*").eq("season_id", seasonId).order("sort_order").order("name"),
     ]);
+    if (cErr || mErr) throw cErr ?? mErr;
     const all = (members ?? []) as BoardMember[];
     const byLead = (a: BoardMember, b: BoardMember) => Number(b.is_lead) - Number(a.is_lead) || a.sort_order - b.sort_order;
     const groups: TeamGroup[] = [{ committee: null, members: all.filter((m) => !m.committee_id).sort(byLead) }];
@@ -158,7 +170,8 @@ export const getPeople = () =>
 
 export const getPage = (slug: string, client?: DB) =>
   safe<{ title: string; blocks: PageBlock[] } | null>(null, async () => {
-    const { data } = await db(client).from("pages").select("title, blocks").eq("slug", slug).maybeSingle();
+    const { data, error } = await db(client).from("pages").select("title, blocks").eq("slug", slug).maybeSingle();
+    if (error) throw error;
     if (!data) return null;
     // Never render an empty section.
     const blocks = ((data.blocks ?? []) as PageBlock[]).filter((b) => b.heading?.trim() || b.body?.trim());
@@ -167,7 +180,8 @@ export const getPage = (slug: string, client?: DB) =>
 
 export const getSiteSettings = () =>
   safe<SiteSettings | null>(null, async () => {
-    const { data } = await db().from("site_settings").select("*").eq("id", 1).maybeSingle();
+    const { data, error } = await db().from("site_settings").select("*").eq("id", 1).maybeSingle();
+    if (error) throw error;
     return (data as SiteSettings) ?? null;
   });
 
@@ -219,19 +233,22 @@ export const getStartups = (opts: { seasonId?: string; limit?: number } = {}) =>
 
 export const getStartupBySlug = (slug: string, client?: DB) =>
   safe<Startup | null>(null, async () => {
-    const { data } = await db(client).from("startups").select("*, images:startup_images(*)").eq("slug", slug).maybeSingle();
+    const { data, error } = await db(client).from("startups").select("*, images:startup_images(*)").eq("slug", slug).maybeSingle();
+    if (error) throw error;
     return data ? normalizeStartup(data) : null;
   });
 
 export const getStartupById = (id: string, client?: DB) =>
   safe<Startup | null>(null, async () => {
-    const { data } = await db(client).from("startups").select("*, images:startup_images(*)").eq("id", id).maybeSingle();
+    const { data, error } = await db(client).from("startups").select("*, images:startup_images(*)").eq("id", id).maybeSingle();
+    if (error) throw error;
     return data ? normalizeStartup(data) : null;
   });
 
 export const getPublishedStartupSlugs = () =>
   safe<string[]>([], async () => {
-    const { data } = await db().from("startups").select("slug");
+    const { data, error } = await db().from("startups").select("slug");
+    if (error) throw error;
     return (data ?? []).map((r) => r.slug as string);
   });
 
@@ -253,13 +270,15 @@ export const getAnnouncements = (limit?: number) =>
 
 export const getAnnouncementBySlug = (slug: string, client?: DB) =>
   safe<Announcement | null>(null, async () => {
-    const { data } = await db(client).from("announcements").select("id, title, slug, body, published_at, created_at").eq("slug", slug).maybeSingle();
+    const { data, error } = await db(client).from("announcements").select("id, title, slug, body, published_at, created_at").eq("slug", slug).maybeSingle();
+    if (error) throw error;
     return (data as Announcement) ?? null;
   });
 
 export const getAnnouncementSlugs = () =>
   safe<string[]>([], async () => {
-    const { data } = await db().from("announcements").select("slug");
+    const { data, error } = await db().from("announcements").select("slug");
+    if (error) throw error;
     return (data ?? []).map((r) => r.slug as string);
   });
 
@@ -280,7 +299,7 @@ export type Competition = {
 export async function getCompetition(season: Season): Promise<Competition | null> {
   if (!season.competition_published) return null;
   return safe<Competition | null>(null, async () => {
-    const { data: ev } = await db()
+    const { data: ev, error: evError } = await db()
       .from("events")
       .select(EVENT_SELECT)
       .eq("season_id", season.id)
@@ -288,14 +307,16 @@ export async function getCompetition(season: Season): Promise<Competition | null
       .order("date", { ascending: false })
       .limit(1)
       .maybeSingle();
+    if (evError) throw evError;
     const event = ev ? normalizeEvent(ev) : null;
     let results: CompetitionResult[] = [];
     if (event) {
-      const { data } = await db()
+      const { data, error } = await db()
         .from("competition_results")
         .select("id, placement, award, judges_note, startup:startups(id, name, slug, tagline, logo_path)")
         .eq("event_id", event.id)
         .order("placement", { ascending: true, nullsFirst: false });
+      if (error) throw error;
       results = ((data ?? []) as unknown as CompetitionResult[]).filter((r) => r.startup);
     }
     return { season, event, results };
@@ -317,4 +338,25 @@ export const getGalleryPhotos = (opts: { seasonId?: string; limit?: number } = {
     const { data, error } = await q;
     if (error) throw error;
     return (data ?? []) as GalleryPhoto[];
+  });
+
+// ---------------------------------------------------------------------------
+// Phase 3: Find a team
+// ---------------------------------------------------------------------------
+
+// Explicit columns: the board never selects participant_id or moderation fields.
+const SEEKER_PUBLIC = "id, season_id, kind, display_name, school, interests, looking_for, about, contact_method, contact_value, created_at";
+
+export const getBoard = (seasonId: string) =>
+  safe<TeamSeeker[]>([], async () => {
+    const { data, error } = await db().from("team_seekers").select(SEEKER_PUBLIC).eq("season_id", seasonId).order("created_at", { ascending: false });
+    if (error) throw error;
+    return (data ?? []) as TeamSeeker[];
+  });
+
+export const getSeekerById = (id: string) =>
+  safe<TeamSeeker | null>(null, async () => {
+    const { data, error } = await db().from("team_seekers").select(SEEKER_PUBLIC).eq("id", id).maybeSingle();
+    if (error) throw error;
+    return (data as TeamSeeker) ?? null;
   });

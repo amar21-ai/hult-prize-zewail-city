@@ -27,7 +27,7 @@ function SessionCard({ s, tone, tilt }: { s: AcademySessionWithEvent; tone: "lig
         >
           {s.number}
         </span>
-        <h3 className={`pt-1 text-2xl font-extrabold sm:text-3xl ${dark ? "text-white" : "text-indigo"}`}>
+        <h3 className={`min-w-0 pt-1 text-2xl font-extrabold [overflow-wrap:anywhere] hyphens-auto sm:text-3xl ${dark ? "text-white" : "text-indigo"}`}>
           <span className="sr-only">
             {t.academy.session} {s.number}:{" "}
           </span>

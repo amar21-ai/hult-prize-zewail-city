@@ -33,6 +33,7 @@ export type Season = {
   start_date: string | null;
   end_date: string | null;
   competition_published: boolean;
+  team_board_open: boolean;
 };
 
 export type SeasonStats = {
@@ -199,4 +200,22 @@ export type CompetitionResult = {
   award: string | null;
   judges_note: string | null;
   startup: Pick<Startup, "id" | "name" | "slug" | "tagline" | "logo_path">;
+};
+
+export type SeekerKind = "looking_for_team" | "looking_for_members";
+export type ContactMethod = "relay" | "linkedin" | "instagram";
+
+/** Public board post. Never includes email: that lives in `participants`. */
+export type TeamSeeker = {
+  id: string;
+  season_id: string;
+  kind: SeekerKind;
+  display_name: string;
+  school: string | null;
+  interests: string[];
+  looking_for: string;
+  about: string | null;
+  contact_method: ContactMethod;
+  contact_value: string | null;
+  created_at: string;
 };

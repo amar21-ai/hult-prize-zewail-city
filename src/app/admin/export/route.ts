@@ -22,6 +22,9 @@ const TABLES = [
   "announcements",
   "faqs",
   "contact_messages",
+  "participants",
+  "team_seekers",
+  "seeker_messages",
   "profiles",
   "audit_log",
 ];

@@ -13,6 +13,7 @@ const TOUCHED_TABLES = [
   "sponsors",
   "faqs",
   "seasons",
+  "team_seekers",
 ];
 
 /** Remove everything the tests created: events, photos, people, accounts, audit rows. */
@@ -42,6 +43,10 @@ export async function cleanup() {
   await db.from("sponsors").delete().like("name", `${E2E.prefix}%`);
   await db.from("faqs").delete().like("question", `${E2E.prefix}%`);
   await db.from("contact_messages").delete().like("email", "%@hult-zc.test");
+  await db.from("participants").delete().like("email", "%@hult-zc.test"); // cascades to posts and messages
+  if (process.env.E2E_BOARD_WAS !== undefined) {
+    await db.from("seasons").update({ team_board_open: process.env.E2E_BOARD_WAS === "true" }).eq("is_current", true);
+  }
 
   // The competition toggle is restored to what it was before the run.
   if (process.env.E2E_COMPETITION_WAS !== undefined) {

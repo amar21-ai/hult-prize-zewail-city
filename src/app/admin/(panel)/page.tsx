@@ -40,7 +40,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     return supabase.from(table).select("id", { count: "exact", head: true }).is("deleted_at", null);
   }
 
-  const [publishedEvents, people, boardMembers, drafts, recent, trashCount] = await Promise.all([
+  const [publishedEvents, people, boardMembers, drafts, recent, trashCount, pendingPosts] = await Promise.all([
     season ? countOf("events", (q) => q.eq("season_id", season.id).eq("status", "published")) : 0,
     countOf("people", (q) => q.eq("status", "published")),
     season ? countOf("board_members", (q) => q.eq("season_id", season.id)) : 0,
@@ -70,11 +70,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         return count ?? 0;
       }),
     ).then((c) => c.reduce((a, b) => a + b, 0)),
+    season ? countOf("team_seekers", (q) => q.eq("season_id", season.id).eq("status", "pending")) : 0,
   ]);
 
   const stats = [
     { label: "Published events this season", value: publishedEvents, href: "/admin/events" },
     { label: "Drafts waiting", value: drafts.length, href: "#drafts" },
+    { label: "Board posts to review", value: pendingPosts, href: "/admin/find-a-team" },
     { label: "People in the directory", value: people, href: "/admin/people" },
     { label: "Board members this season", value: boardMembers, href: "/admin/team" },
   ];
@@ -111,7 +113,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         )}
       </section>
 
-      <section aria-label="Overview" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Overview" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {stats.map((s) => (
           <Link key={s.label} href={s.href} className="rounded-2xl border-2 border-ink bg-white p-4 hover:bg-lavender">
             <span className="block font-display text-4xl font-extrabold text-indigo">{s.value}</span>

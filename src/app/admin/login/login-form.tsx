@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
+import { keepValues } from "@/lib/forms";
 import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/lib/i18n";
 import { sendMagicLink, signIn, type LoginState } from "./actions";
@@ -13,7 +14,7 @@ export function LoginForm({ t, next }: { t: Dictionary["auth"]; next?: string })
   const [linkState, linkAction, linkPending] = useActionState<LoginState, FormData>(sendMagicLink, {});
 
   return (
-    <form action={action} className="space-y-5">
+    <form onSubmit={keepValues(action)} className="space-y-5">
       <input type="hidden" name="next" value={next ?? ""} />
       <div>
         <label htmlFor="email" className="mb-1.5 block font-semibold">
@@ -45,9 +46,11 @@ export function LoginForm({ t, next }: { t: Dictionary["auth"]; next?: string })
           {pending ? t.signingIn : t.signIn}
         </Button>
         <button
-          type="submit"
-          formAction={linkAction}
-          formNoValidate
+          type="button"
+          onClick={(e) => {
+            const data = new FormData(e.currentTarget.form!);
+            startTransition(() => linkAction(data));
+          }}
           disabled={linkPending}
           className="min-h-11 font-semibold text-indigo underline decoration-2 underline-offset-4"
         >

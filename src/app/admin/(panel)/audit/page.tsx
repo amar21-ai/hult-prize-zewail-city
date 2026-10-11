@@ -27,6 +27,7 @@ const TABLE_LABELS: Record<string, string> = {
   sponsors: "sponsor",
   announcements: "announcement",
   faqs: "FAQ",
+  team_seekers: "board post",
 };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -40,6 +41,8 @@ const ACTION_LABELS: Record<string, string> = {
   invite: "invited",
   role: "changed the role of",
   remove: "removed",
+  approve: "approved",
+  reject: "rejected",
 };
 
 type Entry = {

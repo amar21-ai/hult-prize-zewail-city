@@ -70,10 +70,15 @@ export async function SiteHeader() {
             <li>
               <MoreMenu label={t.nav.more} items={secondary} />
             </li>
+            <li className="ms-2">
+              <Link href="/find-a-team" className="btn bg-magenta px-4 text-white">
+                {t.findTeam.navCta}
+              </Link>
+            </li>
           </ul>
         </nav>
         <div className="ms-auto lg:hidden">
-          <MobileMenu items={[...primary, ...secondary]} labels={{ menu: t.nav.menu, close: t.nav.close }} />
+          <MobileMenu items={[{ href: "/find-a-team", label: t.findTeam.navCta }, ...primary, ...secondary]} labels={{ menu: t.nav.menu, close: t.nav.close }} />
         </div>
       </div>
     </header>

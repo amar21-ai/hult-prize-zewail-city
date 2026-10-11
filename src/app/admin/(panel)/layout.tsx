@@ -18,6 +18,7 @@ const staffNav = [
   { href: "/admin/academy", label: "Academy" },
   { href: "/admin/startups", label: "Startups" },
   { href: "/admin/competition", label: "Competition" },
+  { href: "/admin/find-a-team", label: "Find a team" },
   { href: "/admin/team", label: "Team" },
   { href: "/admin/committees", label: "Committees" },
   { href: "/admin/people", label: "Mentors & speakers" },

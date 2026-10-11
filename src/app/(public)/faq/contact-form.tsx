@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { keepValues } from "@/lib/forms";
 import type { Dictionary } from "@/lib/i18n";
 import { sendContactMessage, type ContactState } from "./actions";
 
@@ -50,7 +51,7 @@ export function ContactForm({ t }: { t: Dictionary["contact"] }) {
   );
 
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form onSubmit={keepValues(action)} className="space-y-5" noValidate>
       <input type="hidden" name="started_at" value={startedAt} />
       {/* Honeypot: hidden from people and assistive tech, tempting to bots. */}
       <div aria-hidden="true" className="absolute -start-[9999px] h-px w-px overflow-hidden">

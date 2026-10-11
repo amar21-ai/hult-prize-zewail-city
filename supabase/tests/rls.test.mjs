@@ -325,3 +325,63 @@ test("phase 2: contact messages are write-only for the public and private to sta
   const del = await as(users.editor, "delete from public.contact_messages");
   assert.equal(del.affectedRows, 0, "only admins delete messages");
 });
+
+async function makeSeeker({ status = "pending", contact_method = "relay", contact_value = null } = {}) {
+  const sid = await seasonId();
+  const { rows: p } = await db.query(
+    "insert into public.participants (season_id, name, email, consent) values ($1, 'Mona', 'mona@example.com', true) returning id",
+    [sid],
+  );
+  const { rows } = await db.query(
+    `insert into public.team_seekers (season_id, participant_id, kind, display_name, looking_for, contact_method, contact_value, status)
+     values ($1, $2, 'looking_for_team', 'Mona', 'A team working on water', $3, $4, $5) returning id`,
+    [sid, p[0].id, contact_method, contact_value, status],
+  );
+  return rows[0].id;
+}
+
+test("phase 3: only approved board posts are public; registrations and messages stay private", async () => {
+  const pending = await makeSeeker();
+  const approved = await makeSeeker({ status: "approved" });
+  await db.query("insert into public.seeker_messages (seeker_id, sender_name, sender_email, message) values ($1, 'A', 'a@b.co', 'hi')", [approved]);
+  await db.query("insert into public.seeker_tokens (seeker_id, token_hash) values ($1, 'hash-1')", [approved]);
+
+  const visible = (await as(null, "select id from public.team_seekers")).rows.map((r) => r.id);
+  assert.ok(visible.includes(approved));
+  assert.ok(!visible.includes(pending));
+  for (const table of ["participants", "seeker_messages"]) {
+    assert.equal((await as(null, `select * from public.${table}`)).rows.length, 0, table);
+    assert.equal((await as(users.stranger, `select * from public.${table}`)).rows.length, 0, table);
+  }
+  // Tokens: not even staff can read them through the API.
+  assert.equal((await as(users.admin, "select * from public.seeker_tokens")).rows.length, 0);
+  assert.ok((await as(users.editor, "select * from public.participants")).rows.length >= 2);
+});
+
+test("phase 3: visitors cannot post or self-approve; staff moderation is audited", async () => {
+  const sid = await seasonId();
+  await rejects(
+    as(null, "insert into public.participants (season_id, name, email, consent) values ($1, 'x', 'x@y.co', true)", [sid]),
+    /row-level security/,
+  );
+  const id = await makeSeeker();
+  const upd = await as(null, "update public.team_seekers set status = 'approved' where id = $1", [id]);
+  assert.equal(upd.affectedRows, 0);
+
+  await as(users.editor, "update public.team_seekers set status = 'approved' where id = $1", [id]);
+  const { rows } = await db.query("select action from public.audit_log where record_id = $1 order by id desc limit 1", [id]);
+  assert.equal(rows[0].action, "approve");
+});
+
+test("phase 3: consent is required and contact details can't be emails or phone numbers", async () => {
+  const sid = await seasonId();
+  await rejects(
+    db.query("insert into public.participants (season_id, name, email, consent) values ($1, 'x', 'x@y.co', false)", [sid]),
+    /check constraint/,
+  );
+  await rejects(makeSeeker({ contact_method: "instagram", contact_value: "me@gmail.com" }), /check constraint/);
+  await rejects(makeSeeker({ contact_method: "linkedin", contact_value: "call 01012345678" }), /check constraint/);
+  await rejects(makeSeeker({ contact_method: "relay", contact_value: "anything" }), /check constraint/);
+  await makeSeeker({ contact_method: "instagram", contact_value: "sara.ahmed" });
+  await makeSeeker({ contact_method: "linkedin", contact_value: "https://www.linkedin.com/in/sara-ahmed" });
+});
