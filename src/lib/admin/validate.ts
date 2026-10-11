@@ -78,7 +78,7 @@ export function validateFields(fields: Field[], input: Values): { data: Values; 
 
     if (blank(raw)) {
       if (f.required) errors[f.name] = `${f.label} is required.`;
-      data[f.name] = null;
+      data[f.name] = f.type === "number" && f.emptyValue !== undefined ? f.emptyValue : null;
       if (f.type === "image" && f.altField) data[f.altField] = null;
       continue;
     }

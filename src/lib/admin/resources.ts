@@ -9,7 +9,7 @@ type Base = { name: string; label: string; help?: string; required?: boolean; wi
 export type Field =
   | (Base & { type: "text" | "url" | "email"; max?: number; placeholder?: string })
   | (Base & { type: "textarea" | "markdown"; max?: number; rows?: number })
-  | (Base & { type: "number"; min?: number; max?: number })
+  | (Base & { type: "number"; min?: number; max?: number; /** Saved when the box is left empty (for NOT NULL columns). */ emptyValue?: number })
   | (Base & { type: "date" })
   | (Base & { type: "checkbox" })
   | (Base & { type: "select"; options: Option[] })
@@ -166,7 +166,7 @@ export const resources: Record<string, Resource> = {
         max: 600,
         help: "Skills or commitment you look for when recruiting.",
       },
-      { name: "sort_order", label: "Order", type: "number", min: 0, max: 99, help: "Lower numbers show first." },
+      { name: "sort_order", label: "Order", type: "number", min: 0, max: 99, emptyValue: 0, help: "Lower numbers show first." },
     ],
   },
 
@@ -208,7 +208,7 @@ export const resources: Record<string, Resource> = {
       { name: "is_lead", label: "Committee head", type: "checkbox", help: "Heads are shown first and larger." },
       { name: "photo_path", label: "Photo", type: "image", altField: "photo_alt", folder: "team" },
       { name: "bio", label: "Short bio", type: "textarea", rows: 3, max: 400 },
-      { name: "sort_order", label: "Order", type: "number", min: 0, max: 999, help: "Lower numbers show first." },
+      { name: "sort_order", label: "Order", type: "number", min: 0, max: 999, emptyValue: 0, help: "Lower numbers show first." },
     ],
   },
 
@@ -315,7 +315,7 @@ export const resources: Record<string, Resource> = {
         help: "Sponsors with the same tier are grouped together. Leave empty for a general list.",
       },
       { name: "website", label: "Website", type: "url" },
-      { name: "sort_order", label: "Order", type: "number", min: 0, max: 999, help: "Lower numbers show first." },
+      { name: "sort_order", label: "Order", type: "number", min: 0, max: 999, emptyValue: 0, help: "Lower numbers show first." },
     ],
   },
 
@@ -366,7 +366,7 @@ export const resources: Record<string, Resource> = {
     fields: [
       { name: "question", label: "Question", type: "text", required: true, max: 200 },
       { name: "answer", label: "Answer", type: "markdown", required: true, rows: 5, max: 4000 },
-      { name: "sort_order", label: "Order", type: "number", min: 0, max: 999, help: "Lower numbers show first." },
+      { name: "sort_order", label: "Order", type: "number", min: 0, max: 999, emptyValue: 0, help: "Lower numbers show first." },
     ],
   },
 };
