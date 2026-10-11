@@ -11,6 +11,7 @@ export const primaryNav = [
   { href: "/team", label: t.nav.team },
   { href: "/people", label: t.nav.people },
   { href: "/about", label: t.nav.about },
+  { href: "/seasons", label: t.nav.archive },
 ];
 
 export function SiteHeader() {
@@ -18,7 +19,7 @@ export function SiteHeader() {
     <header className="relative z-20 border-b-[3px] border-ink bg-white">
       <a
         href="#main"
-        className="absolute start-4 top-2 -translate-y-20 rounded-md bg-ink px-3 py-2 font-semibold text-white focus:translate-y-0"
+        className="absolute start-4 top-2 inline-flex min-h-11 -translate-y-20 items-center rounded-md bg-ink px-3 font-semibold text-white focus:translate-y-0"
       >
         {t.site.skipToContent}
       </a>

@@ -1,21 +1,47 @@
 import Link from "next/link";
+import { getSiteSettings } from "@/lib/data/public";
 import { getDictionary } from "@/lib/i18n";
+import { SOCIAL_LABELS, type SocialNetwork } from "@/lib/social";
 
 const t = getDictionary();
 
-export function SiteFooter({ footerText }: { footerText?: string | null }) {
+export async function SiteFooter() {
+  const settings = await getSiteSettings();
+  const socials = settings?.social_links ?? [];
+
   return (
     <footer className="mt-24 border-t-[3px] border-ink bg-indigo text-white">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr]">
         <div>
           <p className="font-display text-4xl leading-none font-extrabold sm:text-6xl">
             Hult Prize
             <span className="block text-pink">at Zewail City</span>
           </p>
-          {footerText && <p className="mt-4 max-w-prose text-white/85">{footerText}</p>}
+          {settings?.footer_text && <p className="mt-4 max-w-prose text-white/85">{settings.footer_text}</p>}
         </div>
-        <div className="flex flex-col items-start gap-2 md:items-end">
-          <p className="text-sm text-white/80">
+        <div className="flex flex-col items-start gap-3 md:items-end">
+          {settings?.contact_email && (
+            <a href={`mailto:${settings.contact_email}`} className="inline-flex min-h-11 items-center text-lg font-bold underline underline-offset-4 hover:text-pink">
+              {settings.contact_email}
+            </a>
+          )}
+          {socials.length > 0 && (
+            <ul className="flex flex-wrap gap-2 md:justify-end">
+              {socials.map((s) => (
+                <li key={s.network}>
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center rounded-full border-2 border-white px-4 font-bold hover:bg-white hover:text-indigo"
+                  >
+                    {SOCIAL_LABELS[s.network as SocialNetwork] ?? s.network}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-4 text-sm text-white/80">
             © {new Date().getFullYear()} {t.footer.rights}
           </p>
           <Link href="/admin" className="inline-flex min-h-11 items-center text-sm text-white/80 underline underline-offset-4">

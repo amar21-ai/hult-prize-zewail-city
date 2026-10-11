@@ -66,60 +66,63 @@ h4,
   color: var(--ink);
 }
 
-/* Chunky button that physically presses down. */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-block-size: 44px;
-  padding-inline: 1.25rem;
-  padding-block: 0.6rem;
-  border: var(--outline) solid var(--ink);
-  border-radius: 999px;
-  font-weight: 700;
-  line-height: 1.1;
-  box-shadow: 4px 4px 0 0 var(--ink);
-  transition: transform 120ms ease, box-shadow 120ms ease;
-  cursor: pointer;
-  text-decoration: none;
-}
-.btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0 0 var(--ink);
-}
-.btn:active {
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 0 var(--ink);
-}
-.btn:disabled,
-.btn[aria-disabled="true"] {
-  opacity: 0.55;
-  cursor: not-allowed;
-  transform: none;
-}
+/* In the components layer so Tailwind utilities (bg-*, text-*) can override them. */
+@layer components {
+  /* Chunky button that physically presses down. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 44px;
+    padding-inline: 1.25rem;
+    padding-block: 0.6rem;
+    border: var(--outline) solid var(--ink);
+    border-radius: 999px;
+    font-weight: 700;
+    line-height: 1.1;
+    box-shadow: 4px 4px 0 0 var(--ink);
+    transition: transform 120ms ease, box-shadow 120ms ease;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 0 var(--ink);
+  }
+  .btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 0 var(--ink);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
 
-/* Sticker card: thick outline + hard offset shadow, never blurred. */
-.sticker {
-  border: var(--outline) solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--white);
-  box-shadow: var(--shadow-hard);
-}
+  /* Sticker card: thick outline + hard offset shadow, never blurred. */
+  .sticker {
+    border: var(--outline) solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow-hard);
+  }
 
-/* Stamp label, e.g. "SEASON 2026/27". */
-.stamp {
-  display: inline-block;
-  padding-inline: 0.6rem;
-  padding-block: 0.25rem;
-  border: 2px solid currentColor;
-  border-radius: 6px;
-  font-family: var(--font-display);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  line-height: 1;
+  /* Stamp label, e.g. "SEASON 2026/27". */
+  .stamp {
+    display: inline-block;
+    padding-inline: 0.6rem;
+    padding-block: 0.25rem;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -131,4 +134,34 @@ h4,
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Markdown bodies (About page, academy content). */
+.prose-hult > * + * {
+  margin-block-start: 0.9em;
+}
+.prose-hult a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.prose-hult ul,
+.prose-hult ol {
+  padding-inline-start: 1.4em;
+}
+.prose-hult ul {
+  list-style: square;
+}
+.prose-hult ol {
+  list-style: decimal;
+}
+.prose-hult li::marker {
+  color: var(--magenta);
+  font-weight: 800;
+}
+.prose-hult blockquote {
+  border-inline-start: 4px solid var(--magenta);
+  padding-inline-start: 1em;
+  font-style: italic;
 }

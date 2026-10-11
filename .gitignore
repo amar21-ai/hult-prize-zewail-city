@@ -41,3 +41,7 @@ yarn-error.log*
 next-env.d.ts
 !.env.example
 supabase/first-run.sql
+
+# Playwright
+/test-results/
+/playwright-report/

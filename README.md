@@ -22,6 +22,9 @@ The first account that signs in becomes the first admin. That admin invites ever
 | `npm run build` / `npm start` | Production build and serve |
 | `npm run lint` | ESLint |
 | `npm run test:db` | Runs the real migrations and seed in PGlite (Postgres in WASM) and tests the schema and RLS as anon, editor and admin. No Docker needed. |
+| `npm run test:e2e` | Playwright against a production build (`npm run build` first) and the Supabase project in `.env.local`. Creates throwaway `@hult-zc.test` accounts and `E2E `-prefixed content, and removes all of it (including audit rows) afterwards. |
+
+Before `npm run build`, stop any `next dev` server: both write to `.next`, and a running dev server will corrupt the production build.
 
 ## Project layout
 
@@ -37,7 +40,11 @@ src/
     icons/               custom inline SVG icon set
     site/                header, footer, mobile menu
   lib/
-    i18n/                every UI string lives in dictionaries/en.ts
+    admin/resources.ts   declarative config for simple content types (fields, labels, help text)
+    admin/actions.ts     generic save / publish / duplicate / trash / restore / delete-forever actions
+    data/public.ts       all public reads (anon client, RLS-filtered); preview reuses them with a signed-in client
+    image-client.ts      in-browser resize (max 2000px) + WebP encode + direct upload to storage
+    i18n/                every public UI string lives in dictionaries/en.ts
     supabase/            server.ts (user + public), client.ts (browser), admin.ts (service role, server-only)
     auth.ts              getProfile / requireStaff / requireAdmin
 supabase/
@@ -65,6 +72,15 @@ supabase/
 - **Service-role key.** It's only used in `src/lib/supabase/admin.ts`, which is marked `server-only`.
 - **Rendering.** Markdown is rendered without raw HTML.
 
+## Admin architecture
+
+- **Simple content types** (people, academy, committees, team, pages) are driven by `src/lib/admin/resources.ts`. One config entry gives a list page, a form with inline validation, draft/publish, duplicate and trash. Validation runs in the browser and again on the server, from the same code (`validate.ts`).
+- **Events** have a custom flow (`src/app/admin/(panel)/events`): type picker, reorderable points, speakers (pick or create inline), photo uploader (multi-file, compressed on device, required alt text, reorder, cover, per-photo public consent), numbers.
+- **Writes** go through server actions using the signed-in user's client, so RLS and the audit trigger see the real user. The service-role client is only used for user management (invites, removal) and the export.
+- **Invites** generate a one-time link (`generateLink`). If `RESEND_API_KEY` + `EMAIL_FROM` are set, it's emailed; otherwise the admin copies it from the Users page.
+- **Public pages** are static with `revalidate = 3600`; every admin write calls `revalidatePath("/", "layout")` so changes appear immediately.
+- **Admin-only text** (labels, help text) lives with the admin code and isn't in the i18n dictionary yet; public strings are.
+
 ## Supabase setup
 
 1. Create a project at [supabase.com](https://supabase.com) (region: Frankfurt `eu-central-1` is closest to Egypt).
@@ -79,8 +95,10 @@ supabase/
    - **Sign In / Providers:** turn off "Allow new users to sign up". Admins invite people.
    - **URL Configuration:** set the Site URL to the production URL, and add `<site>/admin/auth/callback` to Redirect URLs.
    - **SMTP:** use Resend (`smtp.resend.com`, port 465, user `resend`, password = Resend API key) so invite emails aren't rate-limited.
-4. Under Database → Extensions, check that `pg_cron` is enabled. If it wasn't enabled when you ran the migration, run the `cron.schedule` line from the migration again.
-5. Generate types: `npx supabase gen types typescript --linked > src/lib/database.types.ts`.
+4. Applying later migrations: the dev network for this project blocks direct Postgres connections, so new files in `supabase/migrations` are pasted into the SQL Editor in order. Where the network allows it, `npx supabase db push` does the same.
+5. Under Authentication → Providers → Email, set the email OTP expiry to 86400 seconds so invite links last a day.
+6. Under Database → Extensions, check that `pg_cron` is enabled. If it wasn't enabled when you ran the migration, run the `cron.schedule` line from the migration again.
+7. Generate types (optional; `src/lib/types.ts` is maintained by hand): `npx supabase gen types typescript --linked > src/lib/database.types.ts`.
 
 ## Deploy (Vercel)
 
