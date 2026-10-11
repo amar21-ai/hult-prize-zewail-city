@@ -1,36 +1,96 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hult Prize at Zewail City: website and admin
 
-## Getting Started
+The public site and admin panel for the Hult Prize campus program at Zewail City.
+The original product brief is in [docs/BRIEF.md](docs/BRIEF.md).
 
-First, run the development server:
+- **Stack:** Next.js 15 (App Router, TypeScript), Tailwind CSS 4, Supabase (Postgres, Auth, Storage), Vercel.
+- **Admins** run everything from `/admin`. They never need code or database access.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Getting started
+
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env.local` and fill in the Supabase values (see [Supabase setup](#supabase-setup)).
+3. Start the dev server with `npm run dev`, then open http://localhost:3000.
+
+The first account that signs in becomes the first admin. That admin invites everyone else from the admin panel.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` / `npm start` | Production build and serve |
+| `npm run lint` | ESLint |
+| `npm run test:db` | Runs the real migrations and seed in PGlite (Postgres in WASM) and tests the schema and RLS as anon, editor and admin. No Docker needed. |
+
+## Project layout
+
+```
+src/
+  app/
+    (public)/            public site (static and ISR, cookie-less Supabase client)
+    admin/login          sign in (password or magic link)
+    admin/auth/callback  magic-link, invite and recovery landing
+    admin/(panel)/       everything behind login; layout calls requireStaff()
+  components/
+    ui/                  Button, Stamp, Squiggle: the brand primitives
+    icons/               custom inline SVG icon set
+    site/                header, footer, mobile menu
+  lib/
+    i18n/                every UI string lives in dictionaries/en.ts
+    supabase/            server.ts (user + public), client.ts (browser), admin.ts (service role, server-only)
+    auth.ts              getProfile / requireStaff / requireAdmin
+supabase/
+  migrations/            schema, RLS, triggers, storage bucket
+  seed.sql               current season, 6 committees, 12 academy sessions, About page facts
+  tests/                 PGlite stubs and RLS tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Data and security model
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Seasons.** Everything belongs to a season. Exactly one season is `is_current`. Admins switch it with the `set_current_season()` RPC.
+- **Status and soft delete.** Content tables have `status` (`draft` | `published`) and `deleted_at`.
+  - Anonymous visitors only see published, non-deleted rows.
+  - Startups also need `show_publicly`.
+  - Event photos need `show_publicly` and a visible parent event.
+  - Competition results also need `seasons.competition_published`.
+- **Roles.** These live in `profiles.role` (`admin` | `editor` | null).
+  - Editors create and edit everything. They can only trash or restore their own rows, and can't hard delete.
+  - Admins can do everything.
+  - A user with a null role has no access. This covers stray sign-ups; public sign-up is also disabled.
+  - Database triggers block non-admins from changing roles, and block removing the last admin.
+- **Audit log.** A trigger on every content table writes to `audit_log`: actor, action, table, record, changed fields. The `trash`, `restore`, `publish` and `unpublish` actions are detected automatically.
+- **Trash.** `purge_trash()` runs daily through pg_cron and hard-deletes rows that have been trashed for more than 30 days.
+- **Storage.** There is one public `media` bucket. Staff upload to it, and only admins or the uploader can delete. Images are resized to WebP in the browser before upload. SVG uploads are not allowed.
+- **Service-role key.** It's only used in `src/lib/supabase/admin.ts`, which is marked `server-only`.
+- **Rendering.** Markdown is rendered without raw HTML.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Supabase setup
 
-## Learn More
+1. Create a project at [supabase.com](https://supabase.com) (region: Frankfurt `eu-central-1` is closest to Egypt).
+2. Link and push the schema:
+   ```
+   npx supabase login
+   npx supabase link --project-ref <ref>
+   npx supabase db push
+   npx supabase db execute -f supabase/seed.sql   # or paste seed.sql into the SQL editor once
+   ```
+3. Configure Authentication:
+   - **Sign In / Providers:** turn off "Allow new users to sign up". Admins invite people.
+   - **URL Configuration:** set the Site URL to the production URL, and add `<site>/admin/auth/callback` to Redirect URLs.
+   - **SMTP:** use Resend (`smtp.resend.com`, port 465, user `resend`, password = Resend API key) so invite emails aren't rate-limited.
+4. Under Database → Extensions, check that `pg_cron` is enabled. If it wasn't enabled when you ran the migration, run the `cron.schedule` line from the migration again.
+5. Generate types: `npx supabase gen types typescript --linked > src/lib/database.types.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy (Vercel)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Import the repo and set the variables from `.env.example`. Public pages are statically rendered and revalidated after admin edits.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Design tokens
 
-## Deploy on Vercel
+These are defined in `src/app/globals.css` and available as Tailwind colours:
+`magenta #D81B7A`, `indigo #2A2663`, `pink #FF7AB8` (small accents only), `lavender #F6F5FA`, `ink #1C1B2E`, `white`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Fonts:** Bricolage Grotesque (`font-display`) and Figtree (body), loaded with `next/font`.
+- **Building blocks:** `.btn` (presses down on click), `.sticker` (ink outline and hard offset shadow), `.stamp`, `<Squiggle>`.
+- **RTL readiness:** use logical properties and utilities (`ms-*`, `ps-*`, `start-*`, `text-start`), never left/right.

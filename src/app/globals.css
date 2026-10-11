@@ -1,26 +1,134 @@
 @import "tailwindcss";
 
+/* Brand tokens. Keep the palette tight: these six colours are the whole brand. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --magenta: #d81b7a;
+  --indigo: #2a2663;
+  --pink: #ff7ab8;
+  --lavender: #f6f5fa;
+  --ink: #1c1b2e;
+  --white: #ffffff;
+
+  --outline: 3px;
+  --shadow-offset: 6px;
+  --radius: 14px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-magenta: var(--magenta);
+  --color-indigo: var(--indigo);
+  --color-pink: var(--pink);
+  --color-lavender: var(--lavender);
+  --color-ink: var(--ink);
+  --color-white: var(--white);
+
+  --font-display: var(--font-bricolage), "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-figtree), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+
+  --shadow-hard: var(--shadow-offset) var(--shadow-offset) 0 0 var(--ink);
+  --shadow-hard-magenta: var(--shadow-offset) var(--shadow-offset) 0 0 var(--magenta);
+  --shadow-hard-indigo: var(--shadow-offset) var(--shadow-offset) 0 0 var(--indigo);
+  --shadow-hard-sm: 3px 3px 0 0 var(--ink);
+
+  --radius-card: var(--radius);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+}
+
+:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--pink);
+  color: var(--ink);
+}
+
+/* Chunky button that physically presses down. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 44px;
+  padding-inline: 1.25rem;
+  padding-block: 0.6rem;
+  border: var(--outline) solid var(--ink);
+  border-radius: 999px;
+  font-weight: 700;
+  line-height: 1.1;
+  box-shadow: 4px 4px 0 0 var(--ink);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 0 var(--ink);
+}
+.btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 0 var(--ink);
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Sticker card: thick outline + hard offset shadow, never blurred. */
+.sticker {
+  border: var(--outline) solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow-hard);
+}
+
+/* Stamp label, e.g. "SEASON 2026/27". */
+.stamp {
+  display: inline-block;
+  padding-inline: 0.6rem;
+  padding-block: 0.25rem;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
