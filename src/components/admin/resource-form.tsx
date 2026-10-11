@@ -149,12 +149,12 @@ function FieldInput({
           path={(value as string) ?? null}
           alt={field.altField ? ((values[field.altField] as string) ?? "") : ""}
           altError={field.altField ? errors[field.altField] : undefined}
-          withAlt={Boolean(field.altField)}
+          withAlt={Boolean(field.altField) && !field.altFrom}
           maxEdge={field.maxEdge}
           help={field.help}
           onChange={({ path, alt }) => {
             set(field.name, path);
-            if (field.altField) set(field.altField, alt);
+            if (field.altField && !field.altFrom) set(field.altField, alt);
           }}
         />
       </FieldShell>

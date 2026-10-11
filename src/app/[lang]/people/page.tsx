@@ -41,7 +41,7 @@ export default async function PeoplePage({ params }: { params: Promise<{ lang: s
                     style={{ transform: `rotate(${i % 3 === 0 ? -1 : i % 3 === 1 ? 1 : 0}deg)` }}
                   >
                     {photo ? (
-                      <Image src={photo} alt={p.photo_alt ?? ""} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
+                      <Image src={photo} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
                     ) : (
                       <span aria-hidden="true" className={`absolute inset-0 grid place-items-center font-display text-7xl font-extrabold ${i % 3 === 2 ? "text-pink" : "text-indigo"}`}>
                         {p.name.charAt(0)}

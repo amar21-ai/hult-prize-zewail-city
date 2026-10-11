@@ -136,7 +136,9 @@ export function validateFields(fields: Field[], input: Values): { data: Values; 
         const path = String(value);
         if (!/^[a-z0-9/_.-]+$/i.test(path) || path.includes("..")) errors[f.name] = "Upload the photo again.";
         data[f.name] = path;
-        if (f.altField) {
+        if (f.altField && f.altFrom) {
+          data[f.altField] = String(input[f.altFrom] ?? "").trim().slice(0, 300) || "Photo";
+        } else if (f.altField) {
           const alt = String(input[f.altField] ?? "").trim();
           if (!alt) errors[f.altField] = "Describe the photo for people using screen readers.";
           data[f.altField] = alt.slice(0, 300);

@@ -236,6 +236,7 @@ export function GalleryUploader({
                   <div>
                     <label htmlFor={`alt-${item.key}`} className="mb-1 block text-sm font-semibold">
                       Describe photo {i + 1} <span className="text-magenta">*</span>
+                      <span className="block font-normal text-ink/70">Not shown on the page: read aloud to blind visitors. Say what is happening.</span>
                     </label>
                     <input
                       id={`alt-${item.key}`}

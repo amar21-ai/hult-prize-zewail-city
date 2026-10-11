@@ -19,7 +19,7 @@ function OrgCard({ m, top = false }: { m: BoardMember; top?: boolean }) {
     <div className={`sticker flex flex-col items-center px-3 py-4 text-center ${top ? "h-64 w-48" : "h-60 w-40"}`}>
       <div className={`relative shrink-0 overflow-hidden rounded-full border-[3px] border-ink bg-lavender ${top ? "size-24" : "size-20"}`}>
         {photo ? (
-          <Image src={photo} alt={m.photo_alt ?? ""} fill sizes={top ? "96px" : "80px"} className="object-cover" />
+          <Image src={photo} alt="" fill sizes={top ? "96px" : "80px"} className="object-cover" />
         ) : (
           <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-display text-2xl font-extrabold text-indigo">
             {initials(m.name)}
