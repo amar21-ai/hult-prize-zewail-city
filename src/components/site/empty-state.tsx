@@ -1,10 +1,10 @@
 import { Stamp } from "@/components/ui/stamp";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
-const t = getDictionary();
 
 /** A designed "nothing yet" block, so early-season pages still look intentional. */
-export function EmptyState({ title, body, stamp = t.common.soon }: { title: string; body?: string; stamp?: string }) {
+export function EmptyState({ title, body, stamp, lang = "en" }: { title: string; body?: string; stamp?: string; lang?: Locale }) {
+  stamp ??= getDictionary(lang).common.soon;
   return (
     <div className="relative mt-4 overflow-hidden rounded-[var(--radius)] border-[3px] border-ink bg-indigo p-8 text-white shadow-[var(--shadow-hard-magenta)] sm:p-12">
       <Stamp tone="white" tilt={-6}>

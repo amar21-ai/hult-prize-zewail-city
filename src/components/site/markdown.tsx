@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown";
 // don't enable rehype-raw). Links to other sites open safely.
 export function Markdown({ children, className = "" }: { children: string; className?: string }) {
   return (
-    <div className={`prose-hult ${className}`}>
+    <div dir="auto" className={`prose-hult ${className}`}>
       <ReactMarkdown
         skipHtml
         allowedElements={["p", "strong", "em", "a", "ul", "ol", "li", "h3", "h4", "blockquote", "br", "code"]}

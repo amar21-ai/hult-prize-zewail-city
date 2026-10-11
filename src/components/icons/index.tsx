@@ -26,15 +26,18 @@ function Svg({ size = 24, children, ...props }: IconProps) {
   );
 }
 
+// Arrows point "forward" in reading direction, so they mirror in RTL.
+const flip = (p: IconProps) => ({ ...p, className: `rtl:-scale-x-100 ${p.className ?? ""}` });
+
 export const ArrowRight = (p: IconProps) => (
-  <Svg {...p}>
+  <Svg {...flip(p)}>
     <path d="M4 12.5h15" />
     <path d="M13 6.5l6 6-6 6" />
   </Svg>
 );
 
 export const ArrowLeft = (p: IconProps) => (
-  <Svg {...p}>
+  <Svg {...flip(p)}>
     <path d="M20 12.5H5" />
     <path d="M11 6.5l-6 6 6 6" />
   </Svg>

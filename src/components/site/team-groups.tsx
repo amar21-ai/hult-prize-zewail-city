@@ -1,14 +1,14 @@
 import Image from "next/image";
 import type { TeamGroup } from "@/lib/data/public";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, type Locale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import type { BoardMember } from "@/lib/types";
 
-const t = getDictionary();
 
 const AVATAR_TONES = ["bg-pink", "bg-lavender", "bg-white"];
 
-function MemberCard({ m, featured, index }: { m: BoardMember; featured: boolean; index: number }) {
+function MemberCard({ m, featured, index, lang }: { m: BoardMember; featured: boolean; index: number; lang: Locale }) {
+  const t = getDictionary(lang);
   const photo = mediaUrl(m.photo_path);
   return (
     <article className={`sticker h-full overflow-hidden ${featured ? "bg-white" : "bg-white"}`} style={{ transform: `rotate(${index % 3 === 1 ? 1 : index % 3 === 2 ? -0.8 : 0}deg)` }}>
@@ -40,7 +40,8 @@ function MemberCard({ m, featured, index }: { m: BoardMember; featured: boolean;
 }
 
 /** Board members as cards grouped by committee. No org chart, on purpose. */
-export function TeamGroups({ groups }: { groups: TeamGroup[] }) {
+export function TeamGroups({ groups, lang = "en" }: { groups: TeamGroup[]; lang?: Locale }) {
+  const t = getDictionary(lang);
   return (
     <div className="space-y-20">
       {groups.map((g) => {
@@ -64,7 +65,7 @@ export function TeamGroups({ groups }: { groups: TeamGroup[] }) {
                 <ul className={`grid gap-5 ${isLeadership ? "sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-2 md:grid-cols-3 lg:grid-cols-4"}`}>
                   {g.members.map((m, i) => (
                     <li key={m.id} className={isLeadership && i === 0 ? "sm:row-span-2" : ""}>
-                      <MemberCard m={m} featured={isLeadership} index={i} />
+                      <MemberCard m={m} featured={isLeadership} index={i} lang={lang} />
                     </li>
                   ))}
                 </ul>

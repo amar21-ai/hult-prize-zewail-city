@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Link as LinkIcon } from "@/components/icons";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import type { Startup } from "@/lib/types";
 import { Markdown } from "./markdown";
 import { Photo } from "./photo";
 
-const t = getDictionary();
 
 const split = (s: string | null) =>
   (s ?? "")
@@ -15,7 +14,8 @@ const split = (s: string | null) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-export function StartupDetail({ startup, seasonName }: { startup: Startup; seasonName?: string | null }) {
+export function StartupDetail({ startup, seasonName, lang = "en" }: { startup: Startup; seasonName?: string | null; lang?: Locale }) {
+  const t = getDictionary(lang);
   const logo = mediaUrl(startup.logo_path);
   const members = split(startup.member_names);
   const schools = split(startup.schools);
@@ -23,7 +23,7 @@ export function StartupDetail({ startup, seasonName }: { startup: Startup; seaso
 
   return (
     <article className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-10">
-      <Link href="/startups" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-indigo hover:text-magenta">
+      <Link href={localePath(lang, "/startups")} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-indigo hover:text-magenta">
         <ArrowLeft size={20} /> {t.startups.back}
       </Link>
 
@@ -39,7 +39,7 @@ export function StartupDetail({ startup, seasonName }: { startup: Startup; seaso
         </div>
         <div>
           {seasonName && <span className="stamp text-magenta">{`${t.season.label} ${seasonName}`}</span>}
-          <h1 className="mt-3 text-[clamp(2.75rem,9vw,6.5rem)] font-extrabold text-indigo">{startup.name}</h1>
+          <h1 dir="auto" className="mt-3 text-[clamp(2.75rem,9vw,6.5rem)] font-extrabold text-indigo">{startup.name}</h1>
           {startup.tagline && <p className="mt-2 max-w-2xl text-xl sm:text-2xl">{startup.tagline}</p>}
         </div>
       </header>

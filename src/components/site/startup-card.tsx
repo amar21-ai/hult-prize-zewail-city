@@ -1,12 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
+import { localePath, type Locale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import type { Startup } from "@/lib/types";
 
 const TONES = ["bg-pink", "bg-lavender", "bg-white", "bg-indigo"];
 
 /** Startup as a sticker: logo (or a bold monogram), name, tagline. */
-export function StartupCard({ startup, index = 0, headingLevel = "h2" }: { startup: Startup; index?: number; headingLevel?: "h2" | "h3" }) {
+export function StartupCard({
+  startup,
+  index = 0,
+  headingLevel = "h2",
+  lang = "en",
+}: {
+  startup: Startup;
+  index?: number;
+  headingLevel?: "h2" | "h3";
+  lang?: Locale;
+}) {
   const Heading = headingLevel;
   const logo = mediaUrl(startup.logo_path);
   const photo = startup.images[0];
@@ -15,7 +26,7 @@ export function StartupCard({ startup, index = 0, headingLevel = "h2" }: { start
 
   return (
     <Link
-      href={`/startups/${startup.slug}`}
+      href={localePath(lang, `/startups/${startup.slug}`)}
       className="group block transition-transform duration-150 hover:-translate-y-1"
       style={{ transform: `rotate(${[0, -1, 0.8, 0][index % 4]}deg)` }}
     >
@@ -36,8 +47,8 @@ export function StartupCard({ startup, index = 0, headingLevel = "h2" }: { start
             )}
           </div>
           <div className="min-w-0">
-            <Heading className={`text-2xl font-extrabold ${dark ? "text-white" : "text-indigo group-hover:text-magenta"}`}>{startup.name}</Heading>
-            {startup.tagline && <p className={`mt-1 ${dark ? "text-white/90" : "text-ink/80"}`}>{startup.tagline}</p>}
+            <Heading dir="auto" className={`text-2xl font-extrabold ${dark ? "text-white" : "text-indigo group-hover:text-magenta"}`}>{startup.name}</Heading>
+            {startup.tagline && <p dir="auto" className={`mt-1 ${dark ? "text-white/90" : "text-ink/80"}`}>{startup.tagline}</p>}
           </div>
         </div>
       </article>

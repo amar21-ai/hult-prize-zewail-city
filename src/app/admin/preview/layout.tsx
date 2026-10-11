@@ -16,9 +16,9 @@ export default async function PreviewLayout({ children }: { children: React.Reac
       <div role="status" className="sticky top-0 z-30 border-b-[3px] border-ink bg-pink px-4 py-2 text-center font-bold text-ink">
         {t.preview.banner}
       </div>
-      <SiteHeader />
+      <SiteHeader lang="en" />
       <main id="main">{children}</main>
-      <SiteFooter />
+      <SiteFooter lang="en" />
     </>
   );
 }

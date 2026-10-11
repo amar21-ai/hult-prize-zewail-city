@@ -1,9 +1,11 @@
+import { intlLocale, type Locale } from "@/lib/i18n";
+
 // Dates are shown in Cairo time regardless of where the page was rendered.
 const TZ = "Africa/Cairo";
 
-export function formatDate(value: string | null | undefined, opts: Intl.DateTimeFormatOptions = {}) {
+export function formatDate(value: string | null | undefined, opts: Intl.DateTimeFormatOptions = {}, locale: Locale = "en") {
   if (!value) return null;
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(intlLocale[locale], {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -12,16 +14,16 @@ export function formatDate(value: string | null | undefined, opts: Intl.DateTime
   }).format(new Date(value));
 }
 
-export function formatDateTime(value: string | null | undefined) {
-  return formatDate(value, { hour: "numeric", minute: "2-digit", hour12: true });
+export function formatDateTime(value: string | null | undefined, locale: Locale = "en") {
+  return formatDate(value, { hour: "numeric", minute: "2-digit", hour12: true }, locale);
 }
 
-export function formatShortDate(value: string | null | undefined) {
-  return formatDate(value, { day: "numeric", month: "short", year: undefined });
+export function formatShortDate(value: string | null | undefined, locale: Locale = "en") {
+  return formatDate(value, { day: "numeric", month: "short", year: undefined }, locale);
 }
 
-export function formatNumber(n: number) {
-  return new Intl.NumberFormat("en-US").format(n);
+export function formatNumber(n: number, locale: Locale = "en") {
+  return new Intl.NumberFormat(locale === "ar" ? intlLocale.ar : "en-US").format(n);
 }
 
 /** "2026-10-14T16:00:00Z" → value for <input type="datetime-local"> in Cairo time. */

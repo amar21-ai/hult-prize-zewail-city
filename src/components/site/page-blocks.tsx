@@ -17,7 +17,7 @@ export function PageBlocks({ blocks }: { blocks: PageBlock[] }) {
             }
           >
             {b.heading && (
-              <h2 className={`text-[clamp(2rem,5vw,3.75rem)] font-extrabold ${accent ? "text-pink" : "text-indigo"}`}>{b.heading}</h2>
+              <h2 dir="auto" className={`text-[clamp(2rem,5vw,3.75rem)] font-extrabold ${accent ? "text-pink" : "text-indigo"}`}>{b.heading}</h2>
             )}
             {b.body && <Markdown className={`text-xl leading-relaxed ${accent ? "mt-4 text-white" : ""}`}>{b.body}</Markdown>}
           </section>

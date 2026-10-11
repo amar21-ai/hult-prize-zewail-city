@@ -12,6 +12,16 @@
   --outline: 3px;
   --shadow-offset: 6px;
   --radius: 14px;
+
+  --font-display-family: var(--font-bricolage), "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --font-sans-family: var(--font-figtree), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Arabic: Alexandria for headings, IBM Plex Sans Arabic for text. Latin fonts
+   stay in the stack for English words and numbers inside Arabic text. */
+:root[lang="ar"] {
+  --font-display-family: var(--font-alexandria), var(--font-bricolage), Tahoma, "Segoe UI", sans-serif;
+  --font-sans-family: var(--font-plex-arabic), var(--font-figtree), Tahoma, "Segoe UI", sans-serif;
 }
 
 @theme inline {
@@ -22,8 +32,8 @@
   --color-ink: var(--ink);
   --color-white: var(--white);
 
-  --font-display: var(--font-bricolage), "Arial Black", "Helvetica Neue", Arial, sans-serif;
-  --font-sans: var(--font-figtree), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-display-family);
+  --font-sans: var(--font-sans-family);
 
   --shadow-hard: var(--shadow-offset) var(--shadow-offset) 0 0 var(--ink);
   --shadow-hard-magenta: var(--shadow-offset) var(--shadow-offset) 0 0 var(--magenta);
@@ -164,4 +174,23 @@ h4,
   border-inline-start: 4px solid var(--magenta);
   padding-inline-start: 1em;
   font-style: italic;
+}
+
+/* Arabic letters join; any letter-spacing breaks the joins. Arabic also needs
+   taller lines than the tight poster leading used for Latin headlines. */
+:root[lang="ar"] h1,
+:root[lang="ar"] h2,
+:root[lang="ar"] h3,
+:root[lang="ar"] h4,
+:root[lang="ar"] .font-display {
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+:root[lang="ar"] .stamp,
+:root[lang="ar"] [class*="tracking-"] {
+  letter-spacing: 0;
+}
+:root[lang="ar"] [class*="leading-none"],
+:root[lang="ar"] [class*="leading-[0.8"] {
+  line-height: 1.2;
 }

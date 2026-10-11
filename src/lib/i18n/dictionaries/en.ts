@@ -6,6 +6,8 @@ export const en = {
     description:
       "The Hult Prize campus program at Zewail City of Science and Technology: sessions, teams, startups and the campus competition.",
     skipToContent: "Skip to content",
+    brandTop: "Hult Prize",
+    brandBottom: "at Zewail City",
   },
   nav: {
     home: "Home",
@@ -24,6 +26,8 @@ export const en = {
     more: "More",
     menu: "Menu",
     close: "Close",
+    otherLanguage: "العربية",
+    otherLanguageLabel: "اقرأ هذه الصفحة بالعربية",
   },
   common: {
     soon: "Soon",
@@ -49,6 +53,10 @@ export const en = {
     host: "Host",
   },
   home: {
+    heroLine1: "Hult Prize",
+    heroPre: "at ",
+    heroMark: "Zewail",
+    heroPost: " City",
     numbersTitle: "This season in numbers",
     eventsHeld: "events held",
     attendees: "seats filled",
@@ -350,4 +358,7 @@ export const en = {
   },
 } as const;
 
-export type Dictionary = typeof en;
+type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
+
+/** Same shape as English, any strings: other languages implement this. */
+export type Dictionary = Widen<typeof en>;

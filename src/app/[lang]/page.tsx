@@ -1,0 +1,279 @@
+import Link from "next/link";
+import { ArrowRight } from "@/components/icons";
+import { EmptyState } from "@/components/site/empty-state";
+import { EventCard } from "@/components/site/event-card";
+import { SponsorLogo } from "@/components/site/sponsor-logo";
+import { StartupCard } from "@/components/site/startup-card";
+import { Squiggle } from "@/components/ui/squiggle";
+import { ButtonLink } from "@/components/ui/button";
+import { Stamp } from "@/components/ui/stamp";
+import {
+  computeImpact,
+  getCurrentSeason,
+  getEvents,
+  getSeasonStats,
+  getAnnouncements,
+  getSiteSettings,
+  getSponsors,
+  getStartups,
+  getTeam,
+  type TeamGroup,
+} from "@/lib/data/public";
+import { formatDate, formatNumber } from "@/lib/format";
+import { excerpt } from "@/lib/text";
+import type { EventWithRelations, SeasonStats, Sponsor } from "@/lib/types";
+import { getDictionary, localePath, langFrom } from "@/lib/i18n";
+
+
+export const revalidate = 3600;
+
+export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
+  const lang = await langFrom(params);
+  const t = getDictionary(lang);
+  const [season, settings] = await Promise.all([getCurrentSeason(), getSiteSettings()]);
+  const [[events, stats, team, sponsors], news, allStartups] = await Promise.all([
+    season
+      ? Promise.all([getEvents({ seasonId: season.id }), getSeasonStats(season.id), getTeam(season.id), getSponsors(season.id)])
+      : Promise.resolve([[], null, [], []] as [EventWithRelations[], SeasonStats | null, TeamGroup[], Sponsor[]]),
+    getAnnouncements(3),
+    getStartups(),
+  ]);
+  // Featured: this season's public startups first, then earlier ones.
+  const startups = [...allStartups].sort((a, b) => Number(b.season_id === season?.id) - Number(a.season_id === season?.id)).slice(0, 3);
+
+  const impact = computeImpact(events, stats);
+  const now = Date.now();
+  const upcoming = events
+    .filter((e) => e.date && new Date(e.date).getTime() > now)
+    .sort((a, b) => a.date!.localeCompare(b.date!));
+  const past = events.filter((e) => !upcoming.includes(e));
+  const next = upcoming[0] ?? null;
+  const recent = past.slice(0, 3);
+  const hasBoard = team.some((g) => g.members.length > 0);
+
+  const bigNumbers = [
+    { value: impact.eventsHeld, label: t.home.eventsHeld },
+    { value: impact.totalAttendees, label: t.home.attendees },
+    { value: impact.schools ?? 0, label: t.home.schools },
+  ].filter((n) => n.value > 0);
+
+  const heroTitle = settings?.hero_title?.trim();
+
+  return (
+    <>
+      {/* Hero */}
+      <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 sm:pt-14">
+        {season && <Stamp tone="magenta">{`${t.season.label} ${season.name}`}</Stamp>}
+        <h1 className="mt-6 max-w-6xl text-[clamp(3.25rem,12vw,10rem)] font-extrabold text-indigo">
+          {heroTitle ? (
+            heroTitle
+          ) : (
+            <>
+              {t.home.heroLine1}
+              <br />
+              <span className="text-magenta">
+                {t.home.heroPre}
+                <Squiggle color="var(--indigo)">{t.home.heroMark}</Squiggle>
+                {t.home.heroPost}
+              </span>
+            </>
+          )}
+        </h1>
+        {settings?.hero_subtitle && <p className="mt-6 max-w-2xl text-xl sm:text-2xl">{settings.hero_subtitle}</p>}
+        <div className="mt-8 flex flex-wrap gap-3">
+          <ButtonLink href={localePath(lang, "/events")}>
+            {t.nav.events} <ArrowRight />
+          </ButtonLink>
+          <ButtonLink href={localePath(lang, "/about")} variant="secondary">
+            {t.nav.about}
+          </ButtonLink>
+        </div>
+      </section>
+
+      {/* Next event, or the latest one */}
+      {(next || recent[0]) && (
+        <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
+          <div className="grid items-end gap-8 lg:grid-cols-[1.6fr_1fr]">
+            <EventCard lang={lang} event={next ?? recent[0]} size="feature" priority headingLevel="h2" />
+            <div className="space-y-4 lg:pb-6">
+              <Stamp tone="indigo" tilt={3} className="text-base">
+                {next ? t.home.nextUp : t.home.latest}
+              </Stamp>
+              {upcoming.length > 1 && (
+                <ul className="space-y-3">
+                  {upcoming.slice(1, 4).map((e) => (
+                    <li key={e.id}>
+                      <EventCard lang={lang} event={e} size="compact" headingLevel="h2" />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Impact numbers */}
+      {(bigNumbers.length > 0 || impact.funnel.length > 0) && (
+        <section aria-labelledby="numbers" className="mt-20 border-y-[3px] border-ink bg-indigo py-14 text-white sm:py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <h2 id="numbers" className="text-3xl font-extrabold sm:text-5xl">
+              {t.home.numbersTitle}
+            </h2>
+            {bigNumbers.length > 0 && (
+              <dl className="mt-10 grid gap-8 sm:grid-cols-3">
+                {bigNumbers.map((n, i) => (
+                  <div key={n.label} className={i === 1 ? "sm:translate-y-8" : ""}>
+                    <dd className="font-display text-[clamp(4.5rem,14vw,10rem)] leading-[0.85] font-extrabold text-pink tabular-nums">
+                      {formatNumber(n.value, lang)}
+                    </dd>
+                    <dt className="mt-2 text-xl font-bold">{n.label}</dt>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            {impact.funnel.length > 0 && (
+              <div className="mt-20">
+                <h3 className="text-2xl font-extrabold sm:text-3xl">{t.home.funnelTitle}</h3>
+                <ol className="mt-8 space-y-3">
+                  {impact.funnel.map((step, i) => {
+                    const max = impact.funnel[0].value;
+                    const width = Math.max(18, Math.round((step.value / max) * 100));
+                    return (
+                      <li key={step.key} className="flex items-center gap-4">
+                        <div
+                          className="flex min-h-16 items-center justify-between gap-3 rounded-xl border-[3px] border-ink bg-white px-4 text-ink shadow-[var(--shadow-hard-magenta)]"
+                          style={{ width: `${Math.min(width, 100 - i * 2)}%`, marginInlineStart: `${i * 2}%` }}
+                        >
+                          <span className="font-display text-3xl font-extrabold text-magenta tabular-nums sm:text-4xl">
+                            {formatNumber(step.value, lang)}
+                          </span>
+                          <span className="text-end font-bold">{t.home.funnel[step.key as keyof typeof t.home.funnel]}</span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Recent events */}
+      {past.length > (next ? 0 : 1) && (
+        <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-4xl font-extrabold text-indigo sm:text-6xl">{t.home.recentEvents}</h2>
+            <Link href={localePath(lang, "/events")} className="inline-flex min-h-11 items-center gap-1.5 text-lg font-bold text-magenta hover:underline">
+              {t.home.allEvents} <ArrowRight />
+            </Link>
+          </div>
+          <ul className="mt-8 grid gap-6 md:grid-cols-3">
+            {(next ? recent : recent.slice(1)).map((e, i) => (
+              <li key={e.id} className={i === 1 ? "md:mt-12" : ""}>
+                <EventCard lang={lang} event={e} size={i === 1 ? "tall" : "compact"} tilt={i === 2 ? 1.2 : i === 0 ? -0.8 : 0} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* News */}
+      {news.length > 0 && (
+        <section aria-labelledby="home-news" className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="home-news" className="text-4xl font-extrabold text-indigo sm:text-6xl">
+              {t.news.latest}
+            </h2>
+            <Link href={localePath(lang, "/news")} className="inline-flex min-h-11 items-center gap-1.5 text-lg font-bold text-magenta hover:underline">
+              {t.news.allNews} <ArrowRight />
+            </Link>
+          </div>
+          <ul className="mt-8 grid gap-5 md:grid-cols-3">
+            {news.map((p, i) => (
+              <li key={p.id}>
+                <Link
+                  href={localePath(lang, `/news/${p.slug}`)}
+                  className={`sticker group flex h-full flex-col p-5 transition-transform hover:-translate-y-1 ${i === 0 ? "bg-lavender" : "bg-white"}`}
+                >
+                  <time dateTime={p.published_at ?? p.created_at} className="text-sm font-bold text-indigo">
+                    {formatDate(p.published_at ?? p.created_at, {}, lang)}
+                  </time>
+                  <h3 className="mt-2 text-2xl font-extrabold text-indigo group-hover:underline">{p.title}</h3>
+                  {p.body && <p className="mt-2 text-ink/80">{excerpt(p.body, 120)}</p>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Featured startups */}
+      {startups.length > 0 && (
+        <section aria-labelledby="home-startups" className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="home-startups" className="text-4xl font-extrabold text-indigo sm:text-6xl">
+              {t.startups.featured}
+            </h2>
+            <Link href={localePath(lang, "/startups")} className="inline-flex min-h-11 items-center gap-1.5 text-lg font-bold text-magenta hover:underline">
+              {t.startups.allStartups} <ArrowRight />
+            </Link>
+          </div>
+          <ul className="mt-8 grid gap-6 md:grid-cols-3">
+            {startups.map((s, i) => (
+              <li key={s.id} className={i === 1 ? "md:mt-10" : ""}>
+                <StartupCard lang={lang} startup={s} index={i} headingLevel="h3" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Academy + team teasers */}
+      <section className="mx-auto mt-20 grid max-w-7xl gap-6 px-4 sm:px-6 md:grid-cols-[1.3fr_1fr]">
+        <Link href={localePath(lang, "/academy")} className="sticker group block -rotate-1 bg-pink p-6 transition-transform hover:rotate-0 sm:p-10">
+          <h2 className="text-4xl font-extrabold text-ink sm:text-6xl">{t.home.academyTitle}</h2>
+          <p className="mt-4 max-w-md text-lg font-semibold">{t.home.academyBody}</p>
+          <span className="mt-6 inline-flex items-center gap-2 text-lg font-extrabold group-hover:underline">
+            {t.home.academyCta} <ArrowRight />
+          </span>
+        </Link>
+        {hasBoard && (
+          <Link href={localePath(lang, "/team")} className="sticker group flex flex-col justify-end bg-lavender p-6 sm:p-10 md:mt-10">
+            <h2 className="text-3xl font-extrabold text-indigo sm:text-5xl">{t.team.title}</h2>
+            <span className="mt-4 inline-flex items-center gap-2 text-lg font-extrabold text-indigo group-hover:underline">
+              {t.home.teamCta} <ArrowRight />
+            </span>
+          </Link>
+        )}
+      </section>
+
+      {/* Sponsors strip */}
+      {sponsors.length > 0 && (
+        <section aria-labelledby="home-sponsors" className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+          <h2 id="home-sponsors" className="text-sm font-extrabold tracking-[0.14em] text-magenta uppercase">
+            {t.sponsors.strip}
+          </h2>
+          <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {sponsors.slice(0, 12).map((s) => (
+              <li key={s.id}>
+                <SponsorLogo sponsor={s} />
+              </li>
+            ))}
+          </ul>
+          <Link href={localePath(lang, "/sponsors")} className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-bold text-indigo hover:underline">
+            {t.sponsors.title} <ArrowRight size={20} />
+          </Link>
+        </section>
+      )}
+
+      {events.length === 0 && (
+        <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
+          <EmptyState lang={lang} title={t.home.comingTitle} body={t.home.comingBody} stamp={t.common.soon} />
+        </section>
+      )}
+    </>
+  );
+}

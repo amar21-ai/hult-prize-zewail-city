@@ -4,13 +4,12 @@ import { ArrowLeft, Calendar, Pin } from "@/components/icons";
 import { Stamp } from "@/components/ui/stamp";
 import { coverOf } from "@/lib/data/public";
 import { formatDateTime, formatNumber } from "@/lib/format";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 import { eventTypeLabel, personRoleLabel } from "@/lib/labels";
 import { mediaUrl } from "@/lib/media";
 import type { EventWithRelations } from "@/lib/types";
 import { Photo } from "./photo";
 
-const t = getDictionary();
 
 // Varied tile shapes so the gallery reads like a contact sheet, not a grid of clones.
 const GALLERY_SPANS = [
@@ -22,13 +21,22 @@ const GALLERY_SPANS = [
   "col-span-1 row-span-1",
 ];
 
-export function EventDetail({ event, academy }: { event: EventWithRelations; academy?: { title: string; track: string; number: number } | null }) {
+export function EventDetail({
+  event,
+  academy,
+  lang = "en",
+}: {
+  event: EventWithRelations;
+  academy?: { title: string; track: string; number: number } | null;
+  lang?: Locale;
+}) {
+  const t = getDictionary(lang);
   const cover = coverOf(event);
   const gallery = event.images.filter((i) => i.id !== cover?.id);
   const stats = [
-    event.attendee_count ? { value: formatNumber(event.attendee_count), label: t.events.attendees } : null,
-    event.registrations_count ? { value: formatNumber(event.registrations_count), label: t.events.registrations } : null,
-    event.schools_represented ? { value: formatNumber(event.schools_represented), label: t.events.schools } : null,
+    event.attendee_count ? { value: formatNumber(event.attendee_count, lang), label: t.events.attendees } : null,
+    event.registrations_count ? { value: formatNumber(event.registrations_count, lang), label: t.events.registrations } : null,
+    event.schools_represented ? { value: formatNumber(event.schools_represented, lang), label: t.events.schools } : null,
     event.feedback_score !== null && event.feedback_score !== undefined
       ? { value: `${event.feedback_score}${t.events.outOf10}`, label: t.events.feedback }
       : null,
@@ -37,24 +45,24 @@ export function EventDetail({ event, academy }: { event: EventWithRelations; aca
   return (
     <article>
       <header className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-10">
-        <Link href="/events" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-indigo hover:text-magenta">
+        <Link href={localePath(lang, "/events")} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-indigo hover:text-magenta">
           <ArrowLeft size={20} /> {t.events.back}
         </Link>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Stamp tone="magenta">{eventTypeLabel(event.type)}</Stamp>
+          <Stamp tone="magenta">{eventTypeLabel(event.type, lang)}</Stamp>
           {event.season && (
             <Stamp tone="indigo" tilt={2}>
               {t.season.label} {event.season.name}
             </Stamp>
           )}
         </div>
-        <h1 className="mt-5 max-w-5xl text-[clamp(2.5rem,8vw,6rem)] font-extrabold text-indigo">{event.title}</h1>
+        <h1 dir="auto" className="mt-5 max-w-5xl text-[clamp(2.5rem,8vw,6rem)] font-extrabold text-indigo">{event.title}</h1>
         <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-lg font-semibold">
           {event.date && (
             <div className="flex items-center gap-2">
               <dt className="sr-only">{t.events.when}</dt>
               <Calendar className="text-magenta" />
-              <dd>{formatDateTime(event.date)}</dd>
+              <dd>{formatDateTime(event.date, lang)}</dd>
             </div>
           )}
           {event.location && (
@@ -81,12 +89,16 @@ export function EventDetail({ event, academy }: { event: EventWithRelations; aca
 
       <div className="mx-auto mt-10 grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-10">
-          {event.summary && <p className="max-w-prose text-xl leading-relaxed whitespace-pre-line">{event.summary}</p>}
+          {event.summary && (
+            <p dir="auto" className="max-w-prose text-xl leading-relaxed whitespace-pre-line">
+              {event.summary}
+            </p>
+          )}
 
           {academy && (
             <p className="inline-block rounded-xl border-2 border-indigo bg-lavender px-4 py-3 font-semibold">
               {t.events.partOfAcademy}:{" "}
-              <Link href="/academy" className="text-magenta underline underline-offset-4">
+              <Link href={localePath(lang, "/academy")} className="font-bold text-indigo underline underline-offset-4">
                 {academy.track === "open" ? t.academy.openTrack : t.academy.teamTrack} · {t.academy.session} {academy.number}
               </Link>
             </p>
@@ -101,7 +113,7 @@ export function EventDetail({ event, academy }: { event: EventWithRelations; aca
                     <span className="font-display text-4xl leading-none font-extrabold text-magenta tabular-nums">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <span className="pt-1.5 text-lg">{point}</span>
+                    <span dir="auto" className="pt-1.5 text-lg">{point}</span>
                   </li>
                 ))}
               </ol>
@@ -149,7 +161,7 @@ export function EventDetail({ event, academy }: { event: EventWithRelations; aca
                       <span>
                         <span className="block font-bold">{person.name}</span>
                         <span className="block text-sm text-ink/75">
-                          {personRoleLabel(role)}
+                          {personRoleLabel(role, lang)}
                           {person.headline ? ` · ${person.headline}` : ""}
                         </span>
                       </span>

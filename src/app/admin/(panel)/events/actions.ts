@@ -169,6 +169,6 @@ export async function createPersonInline(
     .select("id, name, headline")
     .single();
   if (error) return { ok: false, error: friendlyDbError(error) };
-  revalidatePath("/people");
+  revalidatePath("/", "layout");
   return { ok: true, person: data };
 }

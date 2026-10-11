@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/data/public";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, type Locale } from "@/lib/i18n";
 import { SOCIAL_LABELS, type SocialNetwork } from "@/lib/social";
 import { getNavigation } from "./site-header";
 
-const t = getDictionary();
-
-export async function SiteFooter() {
-  const [settings, nav] = await Promise.all([getSiteSettings(), getNavigation()]);
+export async function SiteFooter({ lang }: { lang: Locale }) {
+  const t = getDictionary(lang);
+  const [settings, nav] = await Promise.all([getSiteSettings(), getNavigation(lang)]);
   const socials = settings?.social_links ?? [];
 
   return (
@@ -15,14 +14,18 @@ export async function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <p className="font-display text-4xl leading-none font-extrabold sm:text-6xl">
-            Hult Prize
-            <span className="block text-pink">at Zewail City</span>
+            {t.site.brandTop}
+            <span className="block text-pink">{t.site.brandBottom}</span>
           </p>
-          {settings?.footer_text && <p className="mt-4 max-w-prose text-white/85">{settings.footer_text}</p>}
+          {settings?.footer_text && (
+            <p dir="auto" className="mt-4 max-w-prose text-white/85">
+              {settings.footer_text}
+            </p>
+          )}
         </div>
         <nav aria-label="Footer">
           <ul className="grid grid-cols-2 gap-x-6">
-            {[...nav.primary, { href: "/find-a-team", label: t.findTeam.navCta }, ...nav.secondary].map((item) => (
+            {[...nav.primary, nav.cta, ...nav.secondary].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="inline-flex min-h-11 items-center font-semibold hover:text-pink hover:underline">
                   {item.label}

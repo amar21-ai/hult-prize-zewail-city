@@ -28,5 +28,7 @@ export async function createSupabaseServerClient() {
 export function createSupabasePublicClient() {
   return createClient(env.supabaseUrl, env.supabaseAnonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
+    // Never let a slow network hang a build or a page render.
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(15_000) }) },
   });
 }

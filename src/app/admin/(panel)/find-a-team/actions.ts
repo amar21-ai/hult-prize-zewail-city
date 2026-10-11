@@ -16,7 +16,7 @@ export async function moderatePost(id: string, status: "approved" | "rejected" |
     .update({ status, review_note: note?.trim().slice(0, 300) || null, reviewed_by: profile.id, reviewed_at: new Date().toISOString() })
     .eq("id", id);
   if (error) return { ok: false, error: friendlyDbError(error) };
-  revalidatePath("/find-a-team");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/find-a-team");
   return { ok: true, message: status === "approved" ? "Approved. It's on the board." : status === "rejected" ? "Removed from the board." : "Moved back to review." };
 }

@@ -31,7 +31,8 @@ Before `npm run build`, stop any `next dev` server: both write to `.next`, and a
 ```
 src/
   app/
-    (public)/            public site (static and ISR, cookie-less Supabase client)
+    [lang]/              public site in en + ar (static and ISR, cookie-less Supabase client)
+    admin/layout.tsx     admin root layout (English only)
     admin/login          sign in (password or magic link)
     admin/auth/callback  magic-link, invite and recovery landing
     admin/(panel)/       everything behind login; layout calls requireStaff()
@@ -44,7 +45,7 @@ src/
     admin/actions.ts     generic save / publish / duplicate / trash / restore / delete-forever actions
     data/public.ts       all public reads (anon client, RLS-filtered); preview reuses them with a signed-in client
     image-client.ts      in-browser resize (max 2000px) + WebP encode + direct upload to storage
-    i18n/                every public UI string lives in dictionaries/en.ts
+    i18n/                dictionaries/en.ts + ar.ts, localePath(), langFrom()
     supabase/            server.ts (user + public), client.ts (browser), admin.ts (service role, server-only)
     auth.ts              getProfile / requireStaff / requireAdmin
 supabase/
@@ -88,6 +89,18 @@ supabase/
 - **Public pages** are static with `revalidate = 3600`; every admin write calls `revalidatePath("/", "layout")` so changes appear immediately.
 - **Admin-only text** (labels, help text) lives with the admin code and isn't in the i18n dictionary yet; public strings are.
 
+## Languages (English + Arabic)
+
+- English is served at the root (`/events`) and Arabic under `/ar` (`/ar/events`). `src/middleware.ts` rewrites unprefixed paths to the internal `/en/...` route and redirects `/en/...` to the clean URL.
+- The public UI is translated in `src/lib/i18n/dictionaries/ar.ts` (typed against English, so a missing key fails the type check). Content typed by admins is shown as written; user content gets `dir="auto"` so Arabic text renders right-to-left on the English site too.
+- Pages read the locale with `langFrom(params)` and pass `lang` to components; internal links go through `localePath(lang, path)`. Server actions read a hidden `lang` field so validation messages match the page.
+- Arabic uses Alexandria (headings) and IBM Plex Sans Arabic (text), with letter-spacing disabled (it breaks Arabic joins). Layout uses logical properties throughout, and arrow icons mirror in RTL.
+- To add another language: add a dictionary, list it in `locales`, set its direction, and extend the middleware prefix check.
+
+## Analytics
+
+Umami (cookieless, no personal data, honours Do Not Track) loads on public pages only when `NEXT_PUBLIC_UMAMI_WEBSITE_ID` is set. The admin is never tracked.
+
 ## Supabase setup
 
 1. Create a project at [supabase.com](https://supabase.com) (region: Frankfurt `eu-central-1` is closest to Egypt).
@@ -109,7 +122,9 @@ supabase/
 
 ## Deploy (Vercel)
 
-Import the repo and set the variables from `.env.example`. Public pages are statically rendered and revalidated after admin edits.
+Import the repo and set the variables from `.env.example` (set `NEXT_PUBLIC_SITE_URL` to the production URL, and add it plus `/admin/auth/callback` in Supabase → Authentication → URL Configuration). `vercel.json` pins functions to Frankfurt (`fra1`), next to the database. Public pages are statically rendered and revalidated after admin edits.
+
+Guides for the club: [docs/ADMIN-GUIDE.md](docs/ADMIN-GUIDE.md) (day-to-day admin) and [docs/HANDOVER.md](docs/HANDOVER.md) (new season and handing over access).
 
 ## Design tokens
 

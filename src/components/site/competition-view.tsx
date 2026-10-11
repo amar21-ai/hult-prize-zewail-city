@@ -4,14 +4,22 @@ import { ArrowRight, Calendar, Pin } from "@/components/icons";
 import { Stamp } from "@/components/ui/stamp";
 import { coverOf, type Competition } from "@/lib/data/public";
 import { formatDateTime } from "@/lib/format";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import { Photo } from "./photo";
 import { SectionHeading } from "./section-heading";
 
-const t = getDictionary();
 
-export function CompetitionView({ competition, otherSeasons }: { competition: Competition; otherSeasons: { slug: string; name: string }[] }) {
+export function CompetitionView({
+  competition,
+  otherSeasons,
+  lang = "en",
+}: {
+  competition: Competition;
+  otherSeasons: { slug: string; name: string }[];
+  lang?: Locale;
+}) {
+  const t = getDictionary(lang);
   const { season, event, results } = competition;
   const ranked = results.filter((r) => r.placement !== null);
   const unranked = results.filter((r) => r.placement === null);
@@ -36,7 +44,7 @@ export function CompetitionView({ competition, otherSeasons }: { competition: Co
             <p className="font-display text-3xl font-extrabold text-indigo">{event.title}</p>
             {event.date && (
               <p className="flex items-center gap-2">
-                <Calendar className="text-magenta" /> {formatDateTime(event.date)}
+                <Calendar className="text-magenta" /> {formatDateTime(event.date, lang)}
               </p>
             )}
             {event.location && (
@@ -44,7 +52,7 @@ export function CompetitionView({ competition, otherSeasons }: { competition: Co
                 <Pin className="text-magenta" /> {event.location}
               </p>
             )}
-            <Link href={`/events/${event.slug}`} className="inline-flex min-h-11 items-center gap-1.5 font-bold text-magenta hover:underline">
+            <Link href={localePath(lang, `/events/${event.slug}`)} className="inline-flex min-h-11 items-center gap-1.5 font-bold text-magenta hover:underline">
               {t.competition.eventLink} <ArrowRight size={20} />
             </Link>
           </div>
@@ -59,7 +67,7 @@ export function CompetitionView({ competition, otherSeasons }: { competition: Co
           <ol className="mt-10 grid gap-6 md:grid-cols-3 md:items-end">
             {podium.map((r, i) => (
               <li key={r.id} className={i === 0 ? "md:order-2" : i === 1 ? "md:order-1 md:mb-8" : "md:order-3 md:mb-14"}>
-                <ResultCard r={r} big={i === 0} />
+                <ResultCard r={r} big={i === 0} lang={lang} />
               </li>
             ))}
           </ol>
@@ -67,7 +75,7 @@ export function CompetitionView({ competition, otherSeasons }: { competition: Co
             <ol className="mt-8 space-y-3">
               {restRanked.map((r) => (
                 <li key={r.id}>
-                  <ResultRow r={r} />
+                  <ResultRow r={r} lang={lang} />
                 </li>
               ))}
             </ol>
@@ -83,7 +91,7 @@ export function CompetitionView({ competition, otherSeasons }: { competition: Co
           <ul className="mt-8 space-y-3">
             {unranked.map((r) => (
               <li key={r.id}>
-                <ResultRow r={r} />
+                <ResultRow r={r} lang={lang} />
               </li>
             ))}
           </ul>
@@ -138,7 +146,7 @@ export function CompetitionView({ competition, otherSeasons }: { competition: Co
       {otherSeasons.length > 0 && (
         <nav aria-label={t.seasons.title} className="mt-20 flex flex-wrap gap-2">
           {otherSeasons.map((s) => (
-            <Link key={s.slug} href={`/competition/${s.slug}`} className="btn bg-white text-ink">
+            <Link key={s.slug} href={localePath(lang, `/competition/${s.slug}`)} className="btn bg-white text-ink">
               {t.competition.title} {s.name}
             </Link>
           ))}
@@ -163,9 +171,10 @@ function Logo({ path, name, size }: { path: string | null; name: string; size: s
   );
 }
 
-function ResultCard({ r, big }: { r: Competition["results"][number]; big: boolean }) {
+function ResultCard({ r, big, lang }: { r: Competition["results"][number]; big: boolean; lang: Locale }) {
+  const t = getDictionary(lang);
   return (
-    <Link href={`/startups/${r.startup.slug}`} className="group block">
+    <Link href={localePath(lang, `/startups/${r.startup.slug}`)} className="group block">
       <article className={`sticker p-6 ${big ? "bg-magenta text-white" : "bg-white"}`}>
         <p className={`font-display leading-none font-extrabold tabular-nums ${big ? "text-8xl text-white" : "text-6xl text-magenta"}`}>
           <span className="sr-only">{t.competition.place} </span>
@@ -187,9 +196,9 @@ function ResultCard({ r, big }: { r: Competition["results"][number]; big: boolea
   );
 }
 
-function ResultRow({ r }: { r: Competition["results"][number] }) {
+function ResultRow({ r, lang }: { r: Competition["results"][number]; lang: Locale }) {
   return (
-    <Link href={`/startups/${r.startup.slug}`} className="group flex flex-wrap items-center gap-4 rounded-[var(--radius)] border-[3px] border-ink bg-white p-4 hover:bg-lavender">
+    <Link href={localePath(lang, `/startups/${r.startup.slug}`)} className="group flex flex-wrap items-center gap-4 rounded-[var(--radius)] border-[3px] border-ink bg-white p-4 hover:bg-lavender">
       {r.placement !== null && <span className="w-12 font-display text-4xl font-extrabold text-magenta tabular-nums">{r.placement}</span>}
       <Logo path={r.startup.logo_path} name={r.startup.name} size="size-12" />
       <span className="min-w-0 flex-1">
