@@ -14,7 +14,10 @@ export const viewport: Viewport = { themeColor: "#D81B7A" };
 export default function AdminRootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" dir="ltr">
-      <body className={`${latinFontVars} antialiased`}>{children}</body>
+      {/* Extensions like Grammarly add attributes to <body>; ignore those (this element only). */}
+      <body suppressHydrationWarning className={`${latinFontVars} antialiased`}>
+        {children}
+      </body>
     </html>
   );
 }

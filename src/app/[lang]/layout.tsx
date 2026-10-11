@@ -36,7 +36,8 @@ export default async function PublicRootLayout({ children, params }: { children:
 
   return (
     <html lang={locale} dir={localeDirection[locale]}>
-      <body className={`${latinFontVars} ${locale === "ar" ? arabicFontVars : ""} antialiased`}>
+      {/* suppressHydrationWarning: extensions like Grammarly add attributes to <body> before React loads. Only affects this element. */}
+      <body suppressHydrationWarning className={`${latinFontVars} ${locale === "ar" ? arabicFontVars : ""} antialiased`}>
         <SiteHeader lang={locale} />
         <main id="main">{children}</main>
         <SiteFooter lang={locale} />
