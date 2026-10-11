@@ -43,6 +43,7 @@ export const en = {
     forgot: "Email me a sign-in link instead",
     linkSent: "Check your inbox for a sign-in link.",
     invalid: "That email and password don't match. Try again or use a sign-in link.",
+    linkExpired: "That sign-in link has expired or was already used. Sign in with your password or request a new link.",
     noAccess:
       "Your account exists but has no admin or editor access yet. Ask a current admin to give you a role.",
   },

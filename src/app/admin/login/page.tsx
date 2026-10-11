@@ -20,9 +20,9 @@ export default async function LoginPage({
         <Stamp tone="indigo">{t.site.shortName}</Stamp>
         <h1 className="mt-5 text-4xl font-extrabold text-indigo">{t.auth.loginTitle}</h1>
         <p className="mt-2 mb-6 text-ink/80">{t.auth.loginIntro}</p>
-        {error === "no-access" && (
+        {(error === "no-access" || error === "link") && (
           <p role="alert" className="mb-5 rounded-lg border-2 border-magenta bg-white p-3 text-sm font-semibold">
-            {t.auth.noAccess}
+            {error === "link" ? t.auth.linkExpired : t.auth.noAccess}
           </p>
         )}
         <LoginForm t={t.auth} next={next} />
