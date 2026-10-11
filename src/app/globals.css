@@ -119,6 +119,52 @@ h4,
     box-shadow: var(--shadow-hard);
   }
 
+  /* Team org chart connectors. Logical properties, so Arabic mirrors itself.
+     Horizontal brackets only on wide screens; phones get a stacked chart. */
+  .org-stem {
+    inline-size: 2px;
+    block-size: 1.75rem;
+    margin-inline: auto;
+    background: var(--indigo);
+  }
+  @media (width >= 64rem) {
+    .org-row > li {
+      position: relative;
+      padding: 1.75rem 0.75rem 0;
+    }
+    .org-row > li::before,
+    .org-row > li::after {
+      content: "";
+      position: absolute;
+      inset-block-start: 0;
+      inline-size: 50%;
+      block-size: 1.75rem;
+      border-block-start: 2px solid var(--indigo);
+    }
+    .org-row > li::before {
+      /* Overlap the neighbour by a pixel so the bar never shows hairline gaps. */
+      inset-inline-start: -1px;
+      inset-inline-end: 50%;
+      inline-size: auto;
+    }
+    .org-row > li::after {
+      inset-inline-start: 50%;
+      margin-inline-start: -1px;
+      border-inline-start: 2px solid var(--indigo);
+    }
+    .org-row > li:first-child::before,
+    .org-row > li:last-child::after {
+      border-block-start: 0;
+    }
+    .org-row > li:only-child {
+      padding-block-start: 0;
+    }
+    .org-row > li:only-child::before,
+    .org-row > li:only-child::after {
+      display: none;
+    }
+  }
+
   /* Stamp label, e.g. "SEASON 2026/27". */
   .stamp {
     display: inline-block;

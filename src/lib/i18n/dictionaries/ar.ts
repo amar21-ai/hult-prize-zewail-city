@@ -123,6 +123,8 @@ export const ar: Dictionary = {
     leadership: "القيادة",
     head: "رئيس",
     lookingFor: "من نبحث عنه",
+    committees: "اللجان",
+    chartLabel: "الهيكل التنظيمي",
     empty: "سيُعلن عن فريق هذا الموسم قريبًا.",
   },
   people: {

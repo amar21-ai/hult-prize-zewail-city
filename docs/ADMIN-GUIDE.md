@@ -75,7 +75,11 @@ All of these work the same way (a list, then a form with Save draft / Publish):
 - **Academy**: the 12 sessions. Link each one to its event once it happens.
 - **Startups**: a startup appears publicly only when it's **published AND** the box *"The team agreed to be shown publicly"* is ticked. Ask the team first.
 - **Competition**: pick the competition-day event, add finalists, placements and awards. The public Competition page stays hidden until an **admin** taps *Make the Competition section public*.
-- **Team / Committees**: board member cards, grouped by committee. Leave the committee empty for the director and deputy.
+- **Team / Committees**: the Team page shows the board as an org chart.
+  - **Director and deputy**: leave *Committee* empty. The one with the lowest *Order* goes on top (give the director 0, the deputy 1).
+  - **Coordinators**: pick their committee and tick *Committee head*. Each committee becomes a branch with its head on top.
+  - **Committee members**: pick the committee and leave *Committee head* unticked. They appear under their head, in *Order*.
+  - Committees are shown left to right by their own *Order*. A committee's description and "who should join" appear under the chart.
 - **Mentors & speakers**: the people directory.
 - **Sponsors**: logo, tier, website.
 - **News**: the date is set automatically when you publish.

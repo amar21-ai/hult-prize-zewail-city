@@ -121,6 +121,8 @@ export const en = {
     leadership: "Leadership",
     head: "Head",
     lookingFor: "Who we look for",
+    committees: "Committees",
+    chartLabel: "Organization chart",
     empty: "The board for this season will be announced soon.",
   },
   people: {

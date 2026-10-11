@@ -74,7 +74,7 @@ export default async function SeasonArchivePage({ params }: { params: Promise<{ 
       {hasTeam && (
         <section className="mt-24">
           <h2 className="mb-10 text-4xl font-extrabold text-indigo sm:text-5xl">{t.seasons.teamTitle}</h2>
-          <TeamGroups lang={lang} groups={team} />
+          <TeamGroups lang={lang} groups={team} headingLevel={3} />
         </section>
       )}
     </div>
