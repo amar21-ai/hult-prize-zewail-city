@@ -1,0 +1,9 @@
+# Never upload secrets or local artifacts.
+.env*
+!.env.example
+.next
+node_modules
+test-results
+playwright-report
+supabase/first-run.sql
+supabase/.temp
