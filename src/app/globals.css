@@ -159,12 +159,13 @@ h4,
     .org-row-tight > li {
       padding-inline: 0.375rem;
     }
-    .org-row > li:only-child {
-      padding-block-start: 0;
-    }
-    .org-row > li:only-child::before,
-    .org-row > li:only-child::after {
+    /* A single child keeps the same spacing (so cards line up across
+       branches) and gets a straight line down instead of a bracket. */
+    .org-row > li:only-child::before {
       display: none;
+    }
+    .org-row > li:only-child::after {
+      border-block-start: 0;
     }
   }
 
