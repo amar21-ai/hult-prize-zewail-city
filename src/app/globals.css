@@ -3,7 +3,7 @@
 /* Brand tokens. Keep the palette tight: these six colours are the whole brand. */
 :root {
   --magenta: #d81b7a;
-  --indigo: #2a2663;
+  --indigo: #2e3182; /* official Hult Prize indigo */
   --pink: #ff7ab8;
   --lavender: #f6f5fa;
   --ink: #1c1b2e;

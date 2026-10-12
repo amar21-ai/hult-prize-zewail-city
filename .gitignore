@@ -45,3 +45,6 @@ supabase/first-run.sql
 # Playwright
 /test-results/
 /playwright-report/
+
+# Raw brand files dropped in by the club; processed copies live in public/brand
+brand-inbox/

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getSeasons } from "@/lib/data/public";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
@@ -48,12 +49,15 @@ export async function SiteHeader({ lang }: { lang: Locale }) {
       </a>
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 xl:gap-6">
         <Link href={localePath(lang, "/")} className="group flex min-h-11 shrink-0 items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="grid size-10 place-items-center rounded-full border-[3px] border-ink bg-magenta font-display text-lg font-extrabold text-white shadow-[3px_3px_0_0_var(--ink)] transition-transform group-hover:-rotate-6"
-          >
-            H
-          </span>
+          {/* Official Hult Prize Zewail City mark; the text next to it is the link's name. */}
+          <Image
+            src="/brand/hult-prize-zewail-city.png"
+            alt=""
+            width={44}
+            height={44}
+            priority
+            className="size-11 rounded-xl border-[3px] border-ink shadow-[3px_3px_0_0_var(--ink)] transition-transform group-hover:-rotate-6"
+          />
           <span className="font-display text-lg leading-none font-extrabold text-indigo">
             {t.site.brandTop}
             <span className="block text-sm font-bold text-magenta">{t.site.brandBottom}</span>

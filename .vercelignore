@@ -7,3 +7,4 @@ test-results
 playwright-report
 supabase/first-run.sql
 supabase/.temp
+brand-inbox
