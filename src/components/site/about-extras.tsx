@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "@/components/icons";
 import { Stamp } from "@/components/ui/stamp";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
@@ -110,5 +112,46 @@ export function AboutQuote({ lang }: { lang: Locale }) {
         <figcaption className="mt-5 font-semibold text-ink/80">{t.quoteBy}</figcaption>
       </div>
     </figure>
+  );
+}
+
+/** Homepage version of the journey: just the five rounds, linking to the About page. */
+export function JourneyStrip({ lang, href, cta }: { lang: Locale; href: string; cta: string }) {
+  const t = getDictionary(lang).about;
+  return (
+    <section aria-labelledby="journey-strip-title" className="sticker bg-white p-6 sm:p-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h2 id="journey-strip-title" className="text-4xl font-extrabold text-indigo sm:text-5xl">
+          {t.journeyTitle}
+        </h2>
+        <Link href={href} className="inline-flex min-h-11 items-center gap-1.5 text-lg font-bold text-magenta hover:underline">
+          {cta} <ArrowRight />
+        </Link>
+      </div>
+      <ol className="relative mt-8 grid grid-cols-1 gap-5 sm:grid-cols-5 sm:gap-3">
+        <span aria-hidden="true" className="absolute start-[1.35rem] top-3 bottom-3 border-s-[3px] border-dashed border-indigo/40 sm:start-6 sm:end-6 sm:top-[1.35rem] sm:bottom-auto sm:border-s-0 sm:border-t-[3px]" />
+        {t.stages.map((s, i) => (
+          <li key={s.name} className="relative flex items-center gap-4 sm:flex-col sm:items-start sm:gap-3">
+            <span
+              aria-hidden="true"
+              className={`grid size-11 shrink-0 place-items-center rounded-full border-[3px] border-ink font-display text-lg font-extrabold ${
+                i === 0 ? "bg-magenta text-white" : i === t.stages.length - 1 ? "bg-pink text-ink" : "bg-white text-indigo"
+              }`}
+            >
+              {i + 1}
+            </span>
+            <div>
+              <p className="text-xs font-bold tracking-wide text-magenta uppercase">{s.when}</p>
+              <p className="font-display text-lg leading-tight font-extrabold text-indigo">{s.name}</p>
+              {i === 0 && (
+                <Stamp tone="magenta" className="mt-1.5 text-[0.65rem]">
+                  {t.youAreHere}
+                </Stamp>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

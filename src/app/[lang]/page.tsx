@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
+import { JourneyStrip } from "@/components/site/about-extras";
 import { EmptyState } from "@/components/site/empty-state";
 import { EventCard } from "@/components/site/event-card";
 import { SponsorLogo } from "@/components/site/sponsor-logo";
@@ -20,6 +22,7 @@ import {
   type TeamGroup,
 } from "@/lib/data/public";
 import { formatDate, formatNumber } from "@/lib/format";
+import { mediaUrl } from "@/lib/media";
 import { excerpt } from "@/lib/text";
 import type { EventWithRelations, SeasonStats, Sponsor } from "@/lib/types";
 import { getDictionary, localePath, langFrom } from "@/lib/i18n";
@@ -49,7 +52,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const past = events.filter((e) => !upcoming.includes(e));
   const next = upcoming[0] ?? null;
   const recent = past.slice(0, 3);
-  const hasBoard = team.some((g) => g.members.length > 0);
+  const board = team.flatMap((g) => g.members);
+  const hasBoard = board.length > 0;
+  const faces = board.filter((m) => m.photo_path).slice(0, 7);
 
   const bigNumbers = [
     { value: impact.eventsHeld, label: t.home.eventsHeld },
@@ -61,10 +66,11 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   return (
     <>
-      {/* Hero */}
-      <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 sm:pt-14">
+      {/* Hero: title on one side, a stage photo with the $1M badge on the other */}
+      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-8 sm:px-6 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
+        <div>
         {season && <Stamp tone="magenta">{`${t.season.label} ${season.name}`}</Stamp>}
-        <h1 className="mt-6 max-w-6xl text-[clamp(3.25rem,12vw,10rem)] font-extrabold text-indigo">
+        <h1 className="mt-6 text-[clamp(3.25rem,11vw,7.25rem)] font-extrabold text-indigo">
           {heroTitle ? (
             heroTitle
           ) : (
@@ -79,16 +85,33 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             </>
           )}
         </h1>
-        {settings?.hero_subtitle && <p className="mt-6 max-w-2xl text-xl sm:text-2xl">{settings.hero_subtitle}</p>}
+        <p dir="auto" className="mt-6 max-w-xl text-xl sm:text-2xl">{settings?.hero_subtitle || t.home.heroTagline}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href={localePath(lang, "/events")}>
-            {t.nav.events} <ArrowRight />
+          <ButtonLink href={localePath(lang, "/find-a-team")}>
+            {t.findTeam.navCta} <ArrowRight />
           </ButtonLink>
           <ButtonLink href={localePath(lang, "/about")} variant="secondary">
             {t.nav.about}
           </ButtonLink>
         </div>
+        </div>
+        <div className="relative mx-2 sm:mx-6 lg:mx-0">
+          <div className="sticker relative aspect-[4/3] rotate-2 overflow-hidden">
+            <Image src="/hult/finals-pitch.webp" alt={t.about.heroAlt} fill priority sizes="(min-width: 1024px) 560px, 100vw" className="object-cover object-[68%_center]" />
+          </div>
+          <p className="absolute -bottom-7 -start-3 grid size-32 -rotate-12 place-items-center rounded-full border-[3px] border-ink bg-magenta text-center text-white shadow-[4px_4px_0_0_var(--ink)] sm:size-36">
+            <span>
+              <span dir="ltr" className="block font-display text-3xl leading-none font-extrabold sm:text-4xl">{t.home.prizeBadge}</span>
+              <span className="mt-1 block text-sm font-bold">{t.home.prizeBadgeLabel}</span>
+            </span>
+          </p>
+        </div>
       </section>
+
+      {/* The five rounds, with Zewail City at the start */}
+      <div className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+        <JourneyStrip lang={lang} href={localePath(lang, "/about")} cta={t.home.journeyCta} />
+      </div>
 
       {/* Next event, or the latest one */}
       {(next || recent[0]) && (
@@ -242,12 +265,42 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </Link>
         {hasBoard && (
           <Link href={localePath(lang, "/team")} className="sticker group flex flex-col justify-end bg-lavender p-6 sm:p-10 md:mt-10">
-            <h2 className="text-3xl font-extrabold text-indigo sm:text-5xl">{t.team.title}</h2>
+            {faces.length > 0 && (
+              <ul aria-hidden="true" className="mb-6 flex flex-wrap ps-3">
+                {faces.map((m) => (
+                  <li key={m.id} className="relative -ms-3 size-14 overflow-hidden rounded-full border-[3px] border-ink bg-white sm:size-16">
+                    <Image src={mediaUrl(m.photo_path)!} alt="" fill sizes="64px" className="object-cover" />
+                  </li>
+                ))}
+                {board.length > faces.length && (
+                  <li className="-ms-3 grid size-14 place-items-center rounded-full border-[3px] border-ink bg-indigo font-display font-extrabold text-white sm:size-16">
+                    +{board.length - faces.length}
+                  </li>
+                )}
+              </ul>
+            )}
+            <p className="font-bold text-indigo">
+              <span className="font-display text-2xl font-extrabold">{formatNumber(board.length, lang)}</span> {t.home.boardCount}
+            </p>
+            <h2 className="mt-1 text-3xl font-extrabold text-indigo sm:text-5xl">{t.team.title}</h2>
             <span className="mt-4 inline-flex items-center gap-2 text-lg font-extrabold text-indigo group-hover:underline">
               {t.home.teamCta} <ArrowRight />
             </span>
           </Link>
         )}
+      </section>
+
+      {/* Find a team */}
+      <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+        <div className="sticker flex flex-col items-start gap-6 bg-indigo p-6 text-white sm:p-10 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="text-3xl font-extrabold text-pink sm:text-5xl">{t.home.findTitle}</h2>
+            <p className="mt-3 max-w-xl text-lg">{t.home.findBody}</p>
+          </div>
+          <ButtonLink href={localePath(lang, "/find-a-team")} className="shrink-0 bg-magenta text-white">
+            {t.findTeam.navCta} <ArrowRight />
+          </ButtonLink>
+        </div>
       </section>
 
       {/* Sponsors strip */}

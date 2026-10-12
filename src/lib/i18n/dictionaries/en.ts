@@ -79,6 +79,13 @@ export const en = {
     teamCta: "Meet the board",
     comingTitle: "The season is warming up",
     comingBody: "Events, photos and numbers appear here as the season happens.",
+    heroTagline: "The world's largest student startup competition, right here on campus. Build a startup that tackles a real problem, and pitch it for US$1M.",
+    prizeBadge: "US$1M",
+    prizeBadgeLabel: "every year",
+    journeyCta: "How the competition works",
+    boardCount: "students running this season",
+    findTitle: "Looking for teammates?",
+    findBody: "Post on the board, or browse students looking for a team. Teams are 2 to 4 students.",
   },
   events: {
     title: "Events",
@@ -180,6 +187,13 @@ export const en = {
     title: "FAQ & contact",
     intro: "Answers to common questions. Can't find yours? Send us a message.",
     questions: "Questions",
+    otherWays: "Other ways to reach us",
+    quickLinks: "Quick answers",
+    links: [
+      { path: "/about", title: "New to the Hult Prize?", body: "What it is, who can compete and how the five rounds work." },
+      { path: "/find-a-team", title: "Need teammates?", body: "Post on the board, or browse students looking for a team." },
+      { path: "/academy", title: "Want to learn first?", body: "Open sessions for everyone. No team needed." },
+    ],
   },
   contact: {
     title: "Send us a message",
