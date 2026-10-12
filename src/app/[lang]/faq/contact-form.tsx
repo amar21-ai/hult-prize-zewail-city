@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { keepValues } from "@/lib/forms";
-import type { Dictionary, Locale } from "@/lib/i18n";
+import { localePath, type Dictionary, type Locale } from "@/lib/i18n";
 import { sendContactMessage, type ContactState } from "./actions";
 
 const field =
@@ -83,7 +84,12 @@ export function ContactForm({ lang, t }: { lang: Locale; t: Dictionary["contact"
           </p>
         )}
       </div>
-      <p className="text-sm text-ink/75">{t.privacy}</p>
+      <p className="text-sm text-ink/75">
+        {t.privacy}{" "}
+        <Link href={localePath(lang, "/privacy")} className="font-semibold text-indigo underline underline-offset-2">
+          {t.privacyLink}
+        </Link>
+      </p>
       <div role="status" aria-live="polite">
         {state.error && <p className="font-bold text-magenta">{state.error}</p>}
       </div>

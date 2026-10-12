@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/faq",
     "/find-a-team",
     "/seasons",
+    "/privacy",
     ...(seasons.some((s) => s.competition_published) ? ["/competition"] : []),
     ...events.map((s) => `/events/${s}`),
     ...startups.map((s) => `/startups/${s}`),

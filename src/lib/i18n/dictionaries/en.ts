@@ -206,6 +206,7 @@ export const en = {
     sending: "Sending…",
     sent: "Thanks! Your message is on its way. We'll reply by email.",
     privacy: "We only use your email to reply. It's never shown on the site.",
+    privacyLink: "How we handle your data",
     honeypot: "Leave this field empty",
     optional: "optional",
     errors: {
@@ -263,6 +264,7 @@ export const en = {
       contactValueHelp: "Only a public profile. Never an email or phone number.",
       consent:
         "I agree that my name, school, interests and the text above can be shown publicly on this website after review, and that the club can store my email to pass on messages.",
+      privacyLink: "How we handle your data",
       submit: "Send for review",
       sending: "Sending…",
       sentTitle: "Thanks! Your post is waiting for review.",
@@ -390,8 +392,41 @@ export const en = {
     roleAdmin: "Admin",
     roleEditor: "Editor",
   },
+  privacy: {
+    title: "Privacy",
+    intro: "What this site collects, why, and what you can do about it.",
+    updated: "Last updated: October 2026",
+    contactForm: "the contact form",
+    sections: [
+      {
+        heading: "What we collect",
+        body: "- **Contact form:** your name, email, subject and message.\n- **Find a team:** your name, email and school, your post, and the contact handle you choose to show (never an email or phone number).\n- **Messages sent through the board:** the sender's name, email and message, so we can pass it on.\n- **Spam protection:** a scrambled code made from your network address (not the address itself), used only to stop repeated submissions.",
+      },
+      {
+        heading: "Why",
+        body: "Only to reply to you, run the Find a team board, and connect students who want to build a team. We don't sell or share your details, and we don't use them for advertising.",
+      },
+      {
+        heading: "Who can see it",
+        body: "- Your email is seen only by the club's admins. It is never shown on the site.\n- On the Find a team board, people see only what your post shows: your name, school, interests, what you're looking for, and the contact handle you chose. Every post is checked by the club before it appears.",
+      },
+      {
+        heading: "Where it's kept",
+        body: "The site is hosted by Vercel, and its data is stored with Supabase, our database provider. Only the club's admins can sign in to manage it.",
+      },
+      {
+        heading: "Cookies and statistics",
+        body: "The public site sets no cookies; cookies are used only to keep admins signed in. We may count visits with a privacy-friendly tool that uses no cookies and doesn't identify you, and it respects your browser's Do Not Track setting.",
+      },
+      {
+        heading: "Removing your data",
+        body: "- **Find a team:** use the private link you got when you posted to edit or delete your post, or your whole registration. A deleted post leaves the board straight away and is erased for good within 30 days; deleting your registration erases everything at once.\n- **Anything else:** contact us through {contact} and we'll delete it.",
+      },
+    ],
+  },
   footer: {
     rights: "Hult Prize at Zewail City",
+    privacy: "Privacy",
     partOf: "Part of the global EF Hult Prize",
     logoAlt: "EF Hult Prize",
     admin: "Admin",

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/data/public";
-import { getDictionary, type Locale } from "@/lib/i18n";
+import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 import { SOCIAL_LABELS, type SocialNetwork } from "@/lib/social";
 import { getNavigation } from "./site-header";
 
@@ -65,9 +65,14 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
           <p className="mt-4 text-sm text-white/80">
             © {new Date().getFullYear()} {t.footer.rights}
           </p>
-          <Link href="/admin" className="inline-flex min-h-11 items-center text-sm text-white/80 underline underline-offset-4">
-            {t.footer.admin}
-          </Link>
+          <div className="flex gap-5">
+            <Link href={localePath(lang, "/privacy")} className="inline-flex min-h-11 items-center text-sm text-white/80 underline underline-offset-4">
+              {t.footer.privacy}
+            </Link>
+            <Link href="/admin" className="inline-flex min-h-11 items-center text-sm text-white/80 underline underline-offset-4">
+              {t.footer.admin}
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

@@ -190,6 +190,9 @@ export function JoinForm({ lang, t, boardOpen }: { lang: Locale; t: T; boardOpen
           <input type="checkbox" name="consent" required aria-invalid={Boolean(err.consent)} className="mt-1 size-5 shrink-0 accent-magenta" />
           <span>{j.consent}</span>
         </label>
+        <Link href={localePath(lang, "/privacy")} target="_blank" className="mt-2 ms-8 inline-flex min-h-11 items-center text-sm font-semibold text-indigo underline underline-offset-2">
+          {j.privacyLink}
+        </Link>
         {err.consent && <p className="mt-2 text-sm font-bold text-magenta">{err.consent}</p>}
       </div>
 
