@@ -86,7 +86,7 @@ export async function SiteHeader({ lang }: { lang: Locale }) {
         </nav>
         <div className="ms-auto flex items-center gap-1 lg:hidden">
           <LanguageSwitch lang={lang} labels={switchLabels} />
-          <MobileMenu items={[cta, ...primary, ...secondary]} labels={{ menu: t.nav.menu, close: t.nav.close }} />
+          <MobileMenu cta={cta} primary={primary} secondary={secondary} labels={{ menu: t.nav.menu, close: t.nav.close, more: t.nav.more }} />
         </div>
       </div>
     </header>
