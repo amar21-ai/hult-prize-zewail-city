@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/data/public";
 import { getDictionary, type Locale } from "@/lib/i18n";
@@ -17,6 +18,11 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
             {t.site.brandTop}
             <span className="block text-pink">{t.site.brandBottom}</span>
           </p>
+          {/* Official EF Hult Prize logo (white), from hultprize.org. */}
+          <div className="mt-6 flex flex-col gap-2">
+            <span className="text-sm text-white/80">{t.footer.partOf}</span>
+            <Image src="/hult/ef-hult-prize-logo-white.svg" alt={t.footer.logoAlt} width={220} height={51} unoptimized className="h-auto w-[220px]" />
+          </div>
           {settings?.footer_text && (
             <p dir="auto" className="mt-4 max-w-prose text-white/85">
               {settings.footer_text}

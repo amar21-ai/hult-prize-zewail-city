@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AboutJourney, AboutNumbers, AboutQuote } from "@/components/site/about-extras";
+import { AboutHero, AboutJourney, AboutNumbers, AboutQuote } from "@/components/site/about-extras";
 import { PageBlocks } from "@/components/site/page-blocks";
 import { SectionHeading } from "@/components/site/section-heading";
 import { getPage } from "@/lib/data/public";
@@ -31,6 +31,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       <SectionHeading as="h1" className="max-w-5xl">
         {page.title}
       </SectionHeading>
+      <AboutHero lang={lang} />
       <AboutNumbers lang={lang} />
       <PageBlocks blocks={[first]} />
       <AboutJourney lang={lang} />

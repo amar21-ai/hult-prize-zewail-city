@@ -1,5 +1,32 @@
+import Image from "next/image";
 import { Stamp } from "@/components/ui/stamp";
 import { getDictionary, type Locale } from "@/lib/i18n";
+
+// Official Hult Prize photos (from hultprize.org; used as an official campus program).
+const STAGE_PHOTOS = [
+  "/hult/stage-1-qualifiers.webp",
+  "/hult/stage-2-nationals.webp",
+  "/hult/stage-3-incubator.webp",
+  "/hult/stage-4-accelerator.webp",
+  "/hult/stage-5-finals.webp",
+];
+
+/** Wide stage photo under the page title. */
+export function AboutHero({ lang }: { lang: Locale }) {
+  const t = getDictionary(lang).about;
+  return (
+    <div className="sticker relative aspect-[4/3] overflow-hidden sm:aspect-[2.66/1]">
+      <Image
+        src="/hult/finals-pitch.webp"
+        alt={t.heroAlt}
+        fill
+        priority
+        sizes="(min-width: 1280px) 1232px, 100vw"
+        className="object-cover object-[68%_center]"
+      />
+    </div>
+  );
+}
 
 /** Big numbers on an indigo band. Facts live in the dictionaries with their source. */
 export function AboutNumbers({ lang }: { lang: Locale }) {
@@ -48,6 +75,9 @@ export function AboutJourney({ lang }: { lang: Locale }) {
               {i + 1}
             </span>
             <div className="lg:mt-5">
+              <div className="sticker relative mb-4 aspect-[16/9] overflow-hidden">
+                <Image src={STAGE_PHOTOS[i]} alt={s.alt} fill sizes="(min-width: 1024px) 230px, 80vw" className="object-cover" />
+              </div>
               {i === 0 && (
                 <Stamp tone="magenta" className="mb-2">
                   {t.youAreHere}
@@ -64,16 +94,21 @@ export function AboutJourney({ lang }: { lang: Locale }) {
   );
 }
 
-/** Founder quote, set large. */
+/** Founder quote, set large, next to his portrait. */
 export function AboutQuote({ lang }: { lang: Locale }) {
   const t = getDictionary(lang).about;
   return (
-    <figure className="sticker relative mx-auto max-w-4xl rotate-1 bg-pink p-8 sm:p-12">
-      <span aria-hidden="true" className="absolute -top-8 start-6 font-display text-8xl leading-none font-extrabold text-indigo">
-        “
-      </span>
-      <blockquote className="font-display text-[clamp(1.6rem,4vw,2.75rem)] leading-tight font-extrabold text-ink">{t.quote}</blockquote>
-      <figcaption className="mt-5 font-semibold text-ink/80">{t.quoteBy}</figcaption>
+    <figure className="mx-auto grid max-w-5xl items-center gap-8 md:grid-cols-[minmax(0,16rem)_1fr]">
+      <div className="sticker relative mx-auto aspect-square w-48 -rotate-2 overflow-hidden md:w-full">
+        <Image src="/hult/bertil-hult.webp" alt={t.quotePhotoAlt} fill sizes="(min-width: 768px) 256px, 192px" className="object-cover" />
+      </div>
+      <div className="sticker relative rotate-1 bg-pink p-8 sm:p-12">
+        <span aria-hidden="true" className="absolute -top-8 start-6 font-display text-8xl leading-none font-extrabold text-indigo">
+          “
+        </span>
+        <blockquote className="font-display text-[clamp(1.6rem,4vw,2.75rem)] leading-tight font-extrabold text-ink">{t.quote}</blockquote>
+        <figcaption className="mt-5 font-semibold text-ink/80">{t.quoteBy}</figcaption>
+      </div>
     </figure>
   );
 }
