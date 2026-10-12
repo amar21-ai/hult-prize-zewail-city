@@ -122,7 +122,11 @@ Umami (cookieless, no personal data, honours Do Not Track) loads on public pages
 
 ## Deploy (Vercel)
 
-Import the repo and set the variables from `.env.example` (set `NEXT_PUBLIC_SITE_URL` to the production URL, and add it plus `/admin/auth/callback` in Supabase → Authentication → URL Configuration). `vercel.json` pins functions to Frankfurt (`fra1`), next to the database. Public pages are statically rendered and revalidated after admin edits.
+Live at **https://hult-prize-zewail-city.vercel.app** (Vercel project `hult-prize-zewail-city`).
+
+Import the repo and set the variables from `.env.example` (set `NEXT_PUBLIC_SITE_URL` to the production URL, and add it plus `/admin/auth/callback` in Supabase → Authentication → URL Configuration). `vercel.json` pins functions to Frankfurt (`fra1`), next to the database, and schedules a daily cron to `/api/keepalive` so the free Supabase project never pauses (set `CRON_SECRET`). Public pages are statically rendered and revalidated after admin edits.
+
+Deploy from the command line with `npx vercel deploy --prod --token <token>`. Vercel refuses Next.js versions with known vulnerabilities, so keep `next` on the latest patch of its minor version.
 
 Guides for the club: [docs/ADMIN-GUIDE.md](docs/ADMIN-GUIDE.md) (day-to-day admin) and [docs/HANDOVER.md](docs/HANDOVER.md) (new season and handing over access).
 
