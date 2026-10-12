@@ -46,22 +46,47 @@ from public.seasons s,
   ) as a(track, num, title, content, deliverable)
 where s.slug = '2026-27';
 
--- About the competition: only the three facts from the brief.
+-- About the Hult Prize. Facts from hultprize.org and winners' press (checked October 2026).
 insert into public.pages (slug, title, status, blocks)
 values (
   'about-the-competition',
   'About the Hult Prize',
   'published',
-  jsonb_build_array(
-    jsonb_build_object(
-      'id', 'what-it-is',
-      'heading', 'The world''s largest student social entrepreneurship competition',
-      'body', 'University student teams build scalable, sustainable social enterprises to solve pressing social issues.'
-    ),
-    jsonb_build_object(
-      'id', 'the-prize',
-      'heading', 'US$1M for the winning team',
-      'body', 'The winning team receives US$1M in funding.'
-    )
-  )
+  '[
+  {
+    "id": "what-it-is",
+    "heading": "The world''s largest student startup competition",
+    "body": "Every year, the EF Hult Prize challenges university students to build **for-profit startups that tackle global issues**. Each startup must directly support at least one of the **UN Sustainable Development Goals**.\n\nIts mission: to empower the next generation of entrepreneurs to solve critical social and environmental challenges through business.",
+    "image_path": null,
+    "image_alt": null
+  },
+  {
+    "id": "how-it-started",
+    "heading": "How it started",
+    "body": "The Hult Prize began at **Hult International Business School** and has run every year since 2010. The US$1M prize is funded each year by the **Hult family**, founders and owners of **EF Education First**.\n\nThe foundation works on three pillars: **education** (entrepreneurship training and tools), **investment** (funding social enterprises) and **community** (a global network of changemakers).",
+    "image_path": null,
+    "image_alt": null
+  },
+  {
+    "id": "who-can-compete",
+    "heading": "Who can compete",
+    "body": "- Teams of **2 to 4 students**\n- Everyone **18 or older** and enrolled in a degree programme (undergraduate or graduate)\n- A **for-profit** business that supports at least one UN Sustainable Development Goal\n\nTo enter, teams prepare a **4-minute pitch video**, a **pitch deck** and a **one-page summary** of their startup.",
+    "image_path": null,
+    "image_alt": null
+  },
+  {
+    "id": "recent-winners",
+    "heading": "Recent winners",
+    "body": "- **2026: Flow Guard Solutions** (King Abdullah University of Science and Technology, Saudi Arabia). AI-powered smart water meters that spot unusual water use and can shut off supply remotely. The team first won the Hult Prize Saudi Arabia national competition.\n- **2025: Stick ''Em** (Singapore). STEAM kits that teach children engineering with chopsticks, 3D-printed parts and simple electronics.\n- **2024: Korion Health**\n- **2022: Ecobana**\n- **2019: Rutopía**",
+    "image_path": null,
+    "image_alt": null
+  },
+  {
+    "id": "at-zewail-city",
+    "heading": "Hult Prize at Zewail City",
+    "body": "We run the **campus qualifier** at Zewail City: workshops through the Academy, mentoring, and a campus competition where teams pitch for a place in the next round.\n\nLooking for teammates? Use [Find a team](/find-a-team). Questions? See [FAQ & contact](/faq).",
+    "image_path": null,
+    "image_alt": null
+  }
+]'::jsonb
 );

@@ -319,6 +319,27 @@ export const en = {
   },
   about: {
     fallbackTitle: "About the Hult Prize",
+    // Facts from hultprize.org (checked October 2026). Re-check each season.
+    numbersTitle: "The Hult Prize in numbers",
+    numbers: [
+      { value: "$1M", label: "in seed funding for the winning startup, every year" },
+      { value: "130+", label: "countries taking part" },
+      { value: "200K+", label: "participants every year" },
+      { value: "2010", label: "running every year since" },
+    ],
+    source: "Source: hultprize.org",
+    journeyTitle: "The road to $1M",
+    journeyIntro: "Five rounds over one year. It starts right here on campus.",
+    youAreHere: "Zewail City is here",
+    stages: [
+      { name: "Qualifiers", when: "Sep – Feb", body: "Teams pitch on their university campus. At Zewail City, that's our campus competition." },
+      { name: "Nationals", when: "Apr – May", body: "Qualifying teams pitch at their country's national competition." },
+      { name: "Digital Incubator", when: "Jun – Jul", body: "Mentors help national winners validate their market, build an MVP and plan their launch." },
+      { name: "Global Accelerator", when: "Aug", body: "The top startups spend a month of intensive mentorship at Ashridge House, London." },
+      { name: "Global Finals", when: "Sep", body: "Finalists pitch to an international panel of judges for US$1M." },
+    ],
+    quote: "If you want young people to change the world, you have to let them try.",
+    quoteBy: "Bertil Hult, founder of EF Education First and Hult Prize benefactor",
   },
   notFound: {
     title: "Nothing here",

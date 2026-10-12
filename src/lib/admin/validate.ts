@@ -35,13 +35,24 @@ export function validateFields(fields: Field[], input: Values): { data: Values; 
 
     if (f.type === "blocks") {
       const blocks = Array.isArray(raw) ? raw : [];
-      data[f.name] = blocks
-        .map((b) => ({
-          id: String((b as Values)?.id ?? crypto.randomUUID()).slice(0, 40),
-          heading: String((b as Values)?.heading ?? "").trim().slice(0, 200),
-          body: String((b as Values)?.body ?? "").trim().slice(0, 8000),
-        }))
-        .filter((b) => b.heading || b.body);
+      const cleaned = blocks
+        .map((b) => {
+          const v = b as Values;
+          const path = String(v?.image_path ?? "").trim();
+          return {
+            id: String(v?.id ?? crypto.randomUUID()).slice(0, 40),
+            heading: String(v?.heading ?? "").trim().slice(0, 200),
+            body: String(v?.body ?? "").trim().slice(0, 8000),
+            image_path: path || null,
+            image_alt: path ? String(v?.image_alt ?? "").trim().slice(0, 300) : null,
+          };
+        })
+        .filter((b) => b.heading || b.body || b.image_path);
+      cleaned.forEach((b, i) => {
+        if (b.image_path && (!/^pages\/[a-z0-9/_.-]+$/i.test(b.image_path) || b.image_path.includes(".."))) errors[f.name] = `Upload the photo in section ${i + 1} again.`;
+        else if (b.image_path && !b.image_alt) errors[f.name] = `Describe the photo in section ${i + 1}.`;
+      });
+      data[f.name] = cleaned;
       continue;
     }
 

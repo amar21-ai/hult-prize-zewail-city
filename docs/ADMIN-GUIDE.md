@@ -84,7 +84,7 @@ All of these work the same way (a list, then a form with Save draft / Publish):
 - **Sponsors**: logo, tier, website.
 - **News**: the date is set automatically when you publish.
 - **FAQ**: questions shown on the FAQ & contact page.
-- **Pages**: the *About the Hult Prize* page. Each section has a heading and text.
+- **Pages**: the *About the Hult Prize* page. Each section has a heading, text and an optional photo (shown next to the text). Only use photos the club took or has permission to use. The numbers band, the five rounds and the quote are part of the design and update with the site.
 - **Seasons → Numbers & details**: the impact numbers on the home page (registered, teams formed, finalists…).
 
 Text boxes understand simple formatting: `**bold**`, lists starting with `- `, and links like `[our form](https://…)`.

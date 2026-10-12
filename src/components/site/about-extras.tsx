@@ -1,0 +1,79 @@
+import { Stamp } from "@/components/ui/stamp";
+import { getDictionary, type Locale } from "@/lib/i18n";
+
+/** Big numbers on an indigo band. Facts live in the dictionaries with their source. */
+export function AboutNumbers({ lang }: { lang: Locale }) {
+  const t = getDictionary(lang).about;
+  return (
+    <section aria-labelledby="numbers-title" className="sticker bg-indigo p-6 text-white sm:p-10">
+      <h2 id="numbers-title" className="text-sm font-extrabold tracking-[0.14em] text-pink uppercase">
+        {t.numbersTitle}
+      </h2>
+      <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+        {t.numbers.map((n) => (
+          <div key={n.value} className="flex flex-col-reverse">
+            <dt className="mt-1 text-base leading-snug text-white/85">{n.label}</dt>
+            <dd dir="ltr" className="font-display text-[clamp(2.5rem,7vw,4.5rem)] leading-none font-extrabold text-white rtl:text-end">
+              {n.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-6 text-sm text-white/70">{t.source}</p>
+    </section>
+  );
+}
+
+/** The five rounds as a journey: a row of steps on wide screens, a vertical line on phones. */
+export function AboutJourney({ lang }: { lang: Locale }) {
+  const t = getDictionary(lang).about;
+  const last = t.stages.length - 1;
+  return (
+    <section aria-labelledby="journey-title">
+      <h2 id="journey-title" className="text-[clamp(2rem,5vw,3.75rem)] font-extrabold text-indigo">
+        {t.journeyTitle}
+      </h2>
+      <p className="mt-3 max-w-2xl text-xl">{t.journeyIntro}</p>
+      <ol className="relative mt-10 grid gap-8 lg:grid-cols-5 lg:gap-5">
+        {/* The connecting line: down the side on phones, across on wide screens. */}
+        <span aria-hidden="true" className="absolute start-[1.6rem] top-4 bottom-4 border-s-[3px] border-dashed border-indigo/40 lg:start-8 lg:end-8 lg:top-[1.6rem] lg:bottom-auto lg:border-s-0 lg:border-t-[3px]" />
+        {t.stages.map((s, i) => (
+          <li key={s.name} className="relative grid grid-cols-[3.25rem_1fr] gap-4 lg:grid-cols-1 lg:gap-0">
+            <span
+              aria-hidden="true"
+              className={`relative grid size-13 place-items-center rounded-full border-[3px] border-ink font-display text-xl font-extrabold shadow-[3px_3px_0_0_var(--ink)] ${
+                i === 0 ? "bg-magenta text-white" : i === last ? "bg-pink text-ink" : "bg-white text-indigo"
+              }`}
+            >
+              {i + 1}
+            </span>
+            <div className="lg:mt-5">
+              {i === 0 && (
+                <Stamp tone="magenta" className="mb-2">
+                  {t.youAreHere}
+                </Stamp>
+              )}
+              <p className="text-sm font-bold tracking-wide text-magenta uppercase">{s.when}</p>
+              <h3 className="mt-1 text-2xl font-extrabold text-indigo">{s.name}</h3>
+              <p className="mt-2 text-ink/85">{s.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** Founder quote, set large. */
+export function AboutQuote({ lang }: { lang: Locale }) {
+  const t = getDictionary(lang).about;
+  return (
+    <figure className="sticker relative mx-auto max-w-4xl rotate-1 bg-pink p-8 sm:p-12">
+      <span aria-hidden="true" className="absolute -top-8 start-6 font-display text-8xl leading-none font-extrabold text-indigo">
+        “
+      </span>
+      <blockquote className="font-display text-[clamp(1.6rem,4vw,2.75rem)] leading-tight font-extrabold text-ink">{t.quote}</blockquote>
+      <figcaption className="mt-5 font-semibold text-ink/80">{t.quoteBy}</figcaption>
+    </figure>
+  );
+}

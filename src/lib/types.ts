@@ -133,7 +133,8 @@ export type BoardMember = {
   sort_order: number;
 };
 
-export type PageBlock = { id: string; heading?: string; body?: string };
+/** One editable page section. The photo is optional; its description is required when there is one. */
+export type PageBlock = { id: string; heading?: string; body?: string; image_path?: string | null; image_alt?: string | null };
 
 export type SiteSettings = {
   hero_title: string | null;

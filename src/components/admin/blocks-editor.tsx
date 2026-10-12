@@ -3,6 +3,7 @@
 import { Plus, Trash } from "@/components/icons";
 import type { PageBlock } from "@/lib/types";
 import { inputClass } from "./form-controls";
+import { ImageField } from "./image-field";
 import { SortableList } from "./sortable";
 
 export function BlocksEditor({ value, onChange }: { value: PageBlock[]; onChange: (v: PageBlock[]) => void }) {
@@ -32,6 +33,15 @@ export function BlocksEditor({ value, onChange }: { value: PageBlock[]; onChange
               placeholder="Text. Use **bold**, lists with - , and [links](https://…)."
               rows={5}
               className={inputClass}
+            />
+            <ImageField
+              id={`block-${block.id}-photo`}
+              folder="pages"
+              path={block.image_path ?? null}
+              alt={block.image_alt ?? ""}
+              maxEdge={2000}
+              help="Optional photo for this section. Shown next to the text."
+              onChange={({ path, alt }) => update(block.id, { image_path: path, image_alt: alt })}
             />
             <button
               type="button"
