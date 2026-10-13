@@ -7,7 +7,8 @@ import { env } from "@/lib/env";
  * admin, or for trusted server work (contact form insert, invites, export).
  */
 export function createSupabaseServiceClient() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Trimmed: a pasted key with a stray space fails with "requires a valid Bearer token".
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set");
   return createClient(env.supabaseUrl, key, {
     auth: { persistSession: false, autoRefreshToken: false },
