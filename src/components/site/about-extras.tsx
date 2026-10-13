@@ -23,6 +23,7 @@ export function AboutHero({ lang }: { lang: Locale }) {
         alt={t.heroAlt}
         fill
         priority
+        quality={90}
         sizes="(min-width: 1280px) 1232px, 100vw"
         className="object-cover object-[68%_center]"
       />

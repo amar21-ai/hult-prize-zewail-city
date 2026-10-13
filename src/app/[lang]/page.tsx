@@ -99,7 +99,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </div>
         <div className="relative mx-2 sm:mx-6 lg:mx-0">
           <div className="sticker relative aspect-[4/3] rotate-2 overflow-hidden">
-            <Image src="/hult/finals-pitch.webp" alt={t.about.heroAlt} fill priority sizes="(min-width: 1024px) 560px, 100vw" className="object-cover object-[68%_center]" />
+            <Image src="/hult/finals-pitch-4x3.webp" alt={t.about.heroAlt} fill priority quality={90} sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
           </div>
           <p className="absolute -bottom-7 -start-3 grid size-32 -rotate-12 place-items-center rounded-full border-[3px] border-ink bg-magenta text-center text-white shadow-[4px_4px_0_0_var(--ink)] sm:size-36">
             <span>
