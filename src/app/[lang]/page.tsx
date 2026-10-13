@@ -300,14 +300,24 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
       {/* Find a team */}
       <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
-        <div className="sticker flex flex-col items-start gap-6 bg-indigo p-6 text-white sm:p-10 md:flex-row md:items-center md:justify-between">
+        <div className="sticker grid items-center gap-8 bg-indigo p-6 text-white sm:p-10 md:grid-cols-[1fr_minmax(0,24rem)] lg:gap-14">
           <div>
             <h2 className="text-3xl font-extrabold text-pink sm:text-5xl">{t.home.findTitle}</h2>
             <p className="mt-3 max-w-xl text-lg">{t.home.findBody}</p>
+            {/* A campus team that went far: proof that forming a team is worth it. */}
+            <p className="mt-4 max-w-xl text-lg font-bold">{t.home.findProof}</p>
+            <ButtonLink href={localePath(lang, "/find-a-team")} className="mt-6 bg-magenta text-white">
+              {t.findTeam.navCta} <ArrowRight />
+            </ButtonLink>
           </div>
-          <ButtonLink href={localePath(lang, "/find-a-team")} className="shrink-0 bg-magenta text-white">
-            {t.findTeam.navCta} <ArrowRight />
-          </ButtonLink>
+          <figure className="relative mx-2 md:mx-0">
+            <div className="relative aspect-[4/3] -rotate-2 overflow-hidden rounded-xl border-[3px] border-ink shadow-[6px_6px_0_0_var(--ink)]">
+              <Image src="/club/reno-mof-nationals-2026.webp" alt={t.home.findPhotoAlt} fill sizes="(min-width: 768px) 384px, 100vw" className="object-cover" />
+            </div>
+            <figcaption className="absolute -bottom-4 start-4 rotate-1 rounded-full border-2 border-ink bg-pink px-3 py-1 text-sm font-extrabold text-ink">
+              {t.home.findPhotoCaption}
+            </figcaption>
+          </figure>
         </div>
       </section>
 

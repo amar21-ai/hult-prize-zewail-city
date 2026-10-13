@@ -88,6 +88,9 @@ export const en = {
     boardCount: "students running this season",
     findTitle: "Looking for teammates?",
     findBody: "Post on the board, or browse students looking for a team. Teams are 2 to 4 students.",
+    findProof: "Reno MOF, a Zewail City team, came 2nd in Egypt at the 2026 national finals. Next season, it could be yours.",
+    findPhotoAlt: "A member of Reno MOF pitching their startup on stage at the Hult Prize Egypt national finals",
+    findPhotoCaption: "Reno MOF · 2nd in Egypt, 2026",
   },
   events: {
     title: "Events",
