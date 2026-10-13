@@ -29,23 +29,26 @@ export function MessageForm({ lang, seekerId, seekerName, t }: { lang: Locale; s
         <label htmlFor="m-website">Leave empty</label>
         <input id="m-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
+      {/* Each field shares three rows with its neighbour (label+help, input, error) so the inputs line up. */}
+      <div className="grid gap-5 sm:grid-cols-2 sm:gap-y-0">
+        <div className="sm:row-span-3 sm:grid sm:grid-rows-subgrid">
           <label htmlFor="m-name" className="mb-1.5 block font-bold">
             {t.name}
           </label>
           <input id="m-name" name="name" autoComplete="name" aria-invalid={Boolean(err.name)} className={field} />
-          {err.name && <p className="mt-1 text-sm font-bold text-magenta">{err.name}</p>}
+          <div>{err.name && <p className="mt-1 text-sm font-bold text-magenta">{err.name}</p>}</div>
         </div>
-        <div>
-          <label htmlFor="m-email" className="mb-1.5 block font-bold">
-            {t.email}
-          </label>
-          <p id="m-email-help" className="mb-1.5 text-sm text-ink/75">
-            {t.emailHelp.replace("{name}", seekerName)}
-          </p>
+        <div className="sm:row-span-3 sm:grid sm:grid-rows-subgrid">
+          <div>
+            <label htmlFor="m-email" className="mb-1.5 block font-bold">
+              {t.email}
+            </label>
+            <p id="m-email-help" className="mb-1.5 text-sm text-ink/75">
+              {t.emailHelp.replace("{name}", seekerName)}
+            </p>
+          </div>
           <input id="m-email" name="email" type="email" autoComplete="email" aria-describedby="m-email-help" aria-invalid={Boolean(err.email)} className={field} />
-          {err.email && <p className="mt-1 text-sm font-bold text-magenta">{err.email}</p>}
+          <div>{err.email && <p className="mt-1 text-sm font-bold text-magenta">{err.email}</p>}</div>
         </div>
       </div>
       <div>

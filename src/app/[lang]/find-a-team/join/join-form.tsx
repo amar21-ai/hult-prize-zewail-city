@@ -16,30 +16,37 @@ function Field({
   label,
   help,
   error,
+  paired = false,
   children,
 }: {
   id: string;
   label: string;
   help?: string;
   error?: string;
+  /** Side by side with another field: share rows (label+help, input, error) so the inputs line up. */
+  paired?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-lg font-bold">
-        {label}
-      </label>
-      {help && (
-        <p id={`${id}-help`} className="mb-2 text-sm text-ink/75">
-          {help}
-        </p>
-      )}
+    <div className={paired ? "sm:row-span-3 sm:grid sm:grid-rows-subgrid" : ""}>
+      <div>
+        <label htmlFor={id} className="mb-1 block text-lg font-bold">
+          {label}
+        </label>
+        {help && (
+          <p id={`${id}-help`} className="mb-2 text-sm text-ink/75">
+            {help}
+          </p>
+        )}
+      </div>
       {children}
-      {error && (
-        <p id={`${id}-err`} className="mt-1 text-sm font-bold text-magenta">
-          {error}
-        </p>
-      )}
+      <div>
+        {error && (
+          <p id={`${id}-err`} className="mt-1 text-sm font-bold text-magenta">
+            {error}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -103,11 +110,11 @@ export function JoinForm({ lang, t, boardOpen }: { lang: Locale; t: T; boardOpen
         </fieldset>
       )}
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Field id="j-name" label={j.name} help={j.nameHelp} error={err.name}>
+      <div className="grid gap-6 sm:grid-cols-2 sm:gap-y-0">
+        <Field paired id="j-name" label={j.name} help={j.nameHelp} error={err.name}>
           <input id="j-name" name="name" autoComplete="given-name" aria-invalid={Boolean(err.name)} aria-describedby={describe("j-name", j.nameHelp, err.name)} className={field} />
         </Field>
-        <Field id="j-email" label={j.email} help={j.emailHelp} error={err.email}>
+        <Field paired id="j-email" label={j.email} help={j.emailHelp} error={err.email}>
           <input id="j-email" name="email" type="email" autoComplete="email" aria-invalid={Boolean(err.email)} aria-describedby={describe("j-email", j.emailHelp, err.email)} className={field} />
         </Field>
       </div>
