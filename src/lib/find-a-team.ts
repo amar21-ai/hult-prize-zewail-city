@@ -8,7 +8,8 @@ export function parseInterests(raw: string): string[] {
   const seen = new Set<string>();
   return raw
     .split(/[,،\n]/)
-    .map((s) => s.trim().replace(/\s+/g, " ").slice(0, 30))
+    // "AI, design, and marketing": drop the joining word, so the last tag is "marketing".
+    .map((s) => s.trim().replace(/\s+/g, " ").replace(/^(and|&|و)\s+/i, "").slice(0, 30))
     .filter((s) => s && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase()))
     .slice(0, 8);
 }

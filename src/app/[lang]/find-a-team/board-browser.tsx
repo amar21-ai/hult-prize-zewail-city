@@ -75,11 +75,8 @@ export function BoardBrowser({ posts, labels, lang }: { posts: TeamSeeker[]; lab
             const href = contactHref(p.contact_method, p.contact_value);
             const team = p.kind === "looking_for_members";
             return (
-              <li key={p.id} className={i % 3 === 1 ? "lg:mt-8" : ""}>
-                <article
-                  className={`sticker flex h-full flex-col p-5 ${CARD_TONES[i % CARD_TONES.length]}`}
-                  style={{ transform: `rotate(${[0, 0.8, -0.6, 0][i % 4]}deg)` }}
-                >
+              <li key={p.id}>
+                <article className={`sticker flex h-full flex-col p-5 ${CARD_TONES[i % CARD_TONES.length]}`}>
                   <span className={`stamp w-fit ${team ? "bg-indigo text-white" : "text-indigo"}`}>{labels.kinds[p.kind]}</span>
                   <h2 dir="auto" className="mt-4 text-2xl font-extrabold text-indigo">{p.display_name}</h2>
                   {p.school && <p className="font-semibold text-ink/80">{p.school}</p>}
