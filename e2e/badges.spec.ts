@@ -20,3 +20,19 @@ test("the admin menu counts unread messages and updates when one is read", async
   const after = before - 1;
   await expect(nav.getByRole("link", { name: after > 0 ? `Messages (${after} new)` : "Messages", exact: true })).toBeVisible();
 });
+
+test("someone who only registers shows in the counter until the Registrations tab is opened", async ({ page }) => {
+  const { data: season } = await service().from("seasons").select("id").eq("is_current", true).single();
+  const email = `register-only-${Date.now()}@hult-zc.test`;
+  await service().from("participants").insert({ season_id: season!.id, name: `${E2E.prefix}Register only`, email, consent: true });
+
+  await login(page, E2E.admin.email, E2E.admin.password);
+  const nav = page.getByRole("navigation", { name: "Admin" });
+  await expect(nav.getByRole("link", { name: /^Find a team \(\d+ new\)$/ })).toBeVisible();
+
+  await page.goto("/admin/find-a-team?tab=registrations");
+  const row = page.getByRole("row").filter({ hasText: email });
+  await expect(row.getByText("New", { exact: true })).toBeVisible();
+  // Opening the tab marks it seen for the whole board.
+  await expect.poll(async () => (await service().from("participants").select("seen_at").eq("email", email).single()).data?.seen_at).toBeTruthy();
+});

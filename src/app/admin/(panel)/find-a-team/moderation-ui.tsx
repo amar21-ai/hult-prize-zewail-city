@@ -1,11 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Check } from "@/components/icons";
 import { refreshBadges } from "@/components/admin/admin-nav";
 import type { ActionResult } from "@/lib/admin/errors";
-import { markForwarded, moderatePost, setBoardOpen } from "./actions";
+import { markForwarded, markRegistrationsSeen, moderatePost, setBoardOpen } from "./actions";
 
 const btn = "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold disabled:opacity-50";
 
@@ -92,4 +92,12 @@ export function ForwardButton({ id, forwarded }: { id: string; forwarded: boolea
       {forwarded ? "Forwarded ✓ (undo)" : "Mark as forwarded"}
     </button>
   );
+}
+
+/** Marks registrations as seen once the tab is open, then updates the menu counter. */
+export function MarkRegistrationsSeen() {
+  useEffect(() => {
+    markRegistrationsSeen().then(refreshBadges, () => {});
+  }, []);
+  return null;
 }

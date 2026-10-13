@@ -9,7 +9,7 @@ import { formatDateTime } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ContactMethod, SeekerKind } from "@/lib/types";
-import { BoardToggle, ForwardButton, ModerateButtons } from "./moderation-ui";
+import { BoardToggle, ForwardButton, MarkRegistrationsSeen, ModerateButtons } from "./moderation-ui";
 
 const t = getDictionary().findTeam;
 
@@ -70,7 +70,7 @@ export default async function FindATeamAdminPage({ searchParams }: { searchParam
       .eq("seeker.season_id", season.id)
       .order("created_at", { ascending: false })
       .limit(200),
-    supabase.from("participants").select("id, name, email, school, created_at, team_seekers(id)").eq("season_id", season.id).order("created_at", { ascending: false }),
+    supabase.from("participants").select("id, name, email, school, created_at, seen_at, team_seekers(id)").eq("season_id", season.id).order("created_at", { ascending: false }),
   ]);
 
   const all = (posts ?? []) as Post[];
@@ -78,8 +78,10 @@ export default async function FindATeamAdminPage({ searchParams }: { searchParam
   const live = all.filter((p) => p.status === "approved");
   const msgs = (messages ?? []) as unknown as Msg[];
   const unforwarded = msgs.filter((m) => !m.forwarded_at).length;
-  const regs = (registrations ?? []) as { id: string; name: string; email: string; school: string | null; created_at: string; team_seekers: { id: string }[] }[];
-  const counts: Record<string, number> = { review: pending.length, live: live.length, messages: unforwarded, registrations: regs.length };
+  const regs = (registrations ?? []) as { id: string; name: string; email: string; school: string | null; created_at: string; seen_at: string | null; team_seekers: { id: string }[] }[];
+  const newRegs = regs.filter((r) => !r.seen_at).length;
+  // Tab counters: things to act on, and new registrations (the total is in the panel title).
+  const counts: Record<string, number> = { review: pending.length, live: live.length, messages: unforwarded, registrations: newRegs };
   const base = `/admin/find-a-team?season=${season.slug}`;
 
   return (
@@ -217,7 +219,10 @@ export default async function FindATeamAdminPage({ searchParams }: { searchParam
 
       {tab === "registrations" && (
         <Panel title={`${regs.length} registered this season`}>
-          <p className="-mt-2 text-sm text-ink/70">Private. Download everything from Settings → Backup.</p>
+          <MarkRegistrationsSeen />
+          <p className="-mt-2 text-sm text-ink/70">
+            Private. Download everything from Settings → Backup. “On board: No” means they only registered their interest and asked not to be posted, so there is nothing to review.
+          </p>
           {regs.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[36rem] text-start text-sm">
@@ -233,7 +238,10 @@ export default async function FindATeamAdminPage({ searchParams }: { searchParam
                 <tbody>
                   {regs.map((r) => (
                     <tr key={r.id} className="border-b border-lavender">
-                      <td className="py-2 pe-3 font-semibold">{r.name}</td>
+                      <td className="py-2 pe-3 font-semibold">
+                        {r.name}
+                        {!r.seen_at && <span className="ms-2 rounded-full bg-magenta px-2 py-0.5 text-xs font-bold text-white">New</span>}
+                      </td>
                       <td className="py-2 pe-3">{r.email}</td>
                       <td className="py-2 pe-3">{r.school ?? ""}</td>
                       <td className="py-2 pe-3">{r.team_seekers.length ? "Yes" : "No"}</td>

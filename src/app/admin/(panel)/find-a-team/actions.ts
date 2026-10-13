@@ -38,3 +38,10 @@ export async function markForwarded(id: string, forwarded: boolean): Promise<Act
   revalidatePath("/admin/find-a-team");
   return { ok: true };
 }
+
+/** Opening the Registrations tab clears the "new" counter for everyone on the board. */
+export async function markRegistrationsSeen(): Promise<void> {
+  await requireStaff();
+  const supabase = await createSupabaseServerClient();
+  await supabase.rpc("mark_registrations_seen");
+}
