@@ -127,7 +127,7 @@ Emails you see here are private. Never post them anywhere.
 
 1. **Users → Invite someone**: their name, email, and role.
 2. Tap **Invite**. If the club's email is set up, they get an email. Otherwise **copy the link** shown and send it to them (WhatsApp works). The link works once.
-3. They open it and set a password.
+3. They open it, tap **Continue**, and set a password. The link expires after about an hour, so send it when they can open it soon. Expired? Tap **New sign-in link** on their row.
 
 Change someone's role with the dropdown on their row. **Always keep at least two admins**: the page warns you if only one is left.
 
