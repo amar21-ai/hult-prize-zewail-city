@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Check } from "@/components/icons";
+import { refreshBadges } from "@/components/admin/admin-nav";
 import type { ActionResult } from "@/lib/admin/errors";
 import { markForwarded, moderatePost, setBoardOpen } from "./actions";
 
@@ -16,7 +17,10 @@ export function ModerateButtons({ id, status }: { id: string; status: "pending" 
     start(async () => {
       const r = await moderatePost(id, next, note);
       setResult(r);
-      if (r.ok) router.refresh();
+      if (r.ok) {
+        router.refresh();
+        refreshBadges();
+      }
     });
 
   return (

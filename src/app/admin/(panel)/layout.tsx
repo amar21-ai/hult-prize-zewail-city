@@ -4,6 +4,7 @@ import { AdminNav } from "@/components/admin/admin-nav";
 import { requireStaff } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n";
 import { signOut } from "../login/actions";
+import { getBadgeCounts } from "./badges";
 
 const t = getDictionary();
 
@@ -40,6 +41,7 @@ const adminNav = [
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireStaff();
   const nav = profile.role === "admin" ? [...staffNav, ...adminNav] : staffNav;
+  const counts = await getBadgeCounts();
 
   return (
     <div className="min-h-dvh bg-lavender">
@@ -64,7 +66,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               </form>
             </div>
           </div>
-          <AdminNav items={nav} />
+          <AdminNav items={nav} initialCounts={counts} />
         </div>
       </header>
       <main id="main" className="mx-auto max-w-6xl px-4 py-8 pb-24">
