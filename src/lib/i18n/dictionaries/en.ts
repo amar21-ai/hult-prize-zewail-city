@@ -82,6 +82,8 @@ export const en = {
     heroTagline: "The world's largest student startup competition, right here on campus. Build a startup that tackles a real problem, and pitch it for US$1M.",
     prizeBadge: "US$1M",
     prizeBadgeLabel: "every year",
+    heroPhotoAlt: "EcoPack, a startup from Egypt, pitching on stage at the Hult Prize Global Finals 2025",
+    heroPhotoCaption: "EcoPack, Egypt · Global Finals 2025",
     journeyCta: "How the competition works",
     boardCount: "students running this season",
     findTitle: "Looking for teammates?",
