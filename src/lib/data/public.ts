@@ -17,6 +17,7 @@ import type {
   EventWithRelations,
   PageBlock,
   Person,
+  PersonRole,
   Season,
   SeasonStats,
   SiteSettings,
@@ -158,14 +159,44 @@ export const getTeam = (seasonId: string) =>
     return groups.filter((g) => g.members.length > 0 || (g.committee && (g.committee.description || g.committee.requirements)));
   });
 
+/** Roles picked in the profile first, then any others from the events they took part in. */
+const allRoles = (p: { roles?: PersonRole[] | null; event_people?: { role: PersonRole }[] | null }): PersonRole[] => [
+  ...new Set([...(p.roles ?? []), ...(p.event_people ?? []).map((r) => r.role)]),
+];
+
+export type PersonWithRoles = Omit<Person, "roles"> & { roles: PersonRole[] };
+
 export const getPeople = () =>
-  safe<(Person & { roles: string[] })[]>([], async () => {
+  safe<PersonWithRoles[]>([], async () => {
     const { data, error } = await db().from("people").select("*, event_people(role)").order("name");
     if (error) throw error;
-    return (data ?? []).map((p) => ({
-      ...(p as Person),
-      roles: [...new Set(((p.event_people ?? []) as { role: string }[]).map((r) => r.role))],
-    }));
+    return (data ?? []).map((p) => ({ ...(p as Person), roles: allRoles(p) }));
+  });
+
+export type PersonEvent = { role: PersonRole; event: Pick<EventRow, "title" | "slug" | "date"> };
+export type PersonProfile = PersonWithRoles & { events: PersonEvent[] };
+
+export const getPersonBySlug = (slug: string, client?: DB) =>
+  safe<PersonProfile | null>(null, async () => {
+    const { data, error } = await db(client)
+      .from("people")
+      .select("*, event_people(role, event:events(title, slug, date))")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    // Unpublished events come back empty (RLS), so they're dropped.
+    const events = ((data.event_people ?? []) as { role: PersonRole; event: PersonEvent["event"] | null }[])
+      .filter((e): e is PersonEvent => Boolean(e.event))
+      .sort((a, b) => (b.event.date ?? "").localeCompare(a.event.date ?? ""));
+    return { ...(data as Person), roles: allRoles(data), events };
+  });
+
+export const getPeopleSlugs = () =>
+  safe<string[]>([], async () => {
+    const { data, error } = await db().from("people").select("slug");
+    if (error) throw error;
+    return (data ?? []).map((r) => r.slug as string);
   });
 
 export const getPage = (slug: string, client?: DB) =>

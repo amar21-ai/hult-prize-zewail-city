@@ -14,6 +14,8 @@ export type Field =
   | (Base & { type: "date" })
   | (Base & { type: "checkbox" })
   | (Base & { type: "select"; options: Option[] })
+  /** Several of a fixed list, saved as an array (tick boxes). */
+  | (Base & { type: "choices"; options: Option[] })
   | (Base & { type: "relation"; source: "seasons" | "committees" | "events"; emptyLabel?: string })
   /** altField: column holding the description. Omit for logos (alt comes from the name).
    *  altFrom: fill the description from this field (portraits shown next to the name), so nobody is asked for it. */
@@ -77,9 +79,21 @@ export const resources: Record<string, Resource> = {
     defaultStatus: "published",
     duplicable: false,
     order: [{ column: "name", ascending: true }],
-    publicPath: () => "/people",
+    publicPath: (row) => `/people/${row.slug}`,
     fields: [
       { name: "name", label: "Full name", type: "text", required: true, max: 120 },
+      {
+        name: "roles",
+        label: "Role",
+        type: "choices",
+        options: [
+          { value: "mentor", label: "Mentor" },
+          { value: "judge", label: "Judge" },
+          { value: "speaker", label: "Speaker" },
+          { value: "host", label: "Host" },
+        ],
+        help: "Tick all that apply. Shown under their name. Roles from events they took part in are added automatically.",
+      },
       {
         name: "headline",
         label: "Title / headline",

@@ -58,6 +58,14 @@ export function validateFields(fields: Field[], input: Values): { data: Values; 
       continue;
     }
 
+    if (f.type === "choices") {
+      const allowed = new Set(f.options.map((o) => o.value));
+      const picked = [...new Set((Array.isArray(raw) ? raw : []).map(String))].filter((v) => allowed.has(v));
+      if (f.required && picked.length === 0) errors[f.name] = `Pick at least one ${f.label.toLowerCase()}.`;
+      data[f.name] = picked;
+      continue;
+    }
+
     if (f.type === "links") {
       const links = (Array.isArray(raw) ? raw : [])
         .map((l) => ({

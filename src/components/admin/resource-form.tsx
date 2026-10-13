@@ -171,6 +171,43 @@ function FieldInput({
     );
   }
 
+  if (field.type === "choices") {
+    const picked = Array.isArray(value) ? (value as string[]) : [];
+    return (
+      <fieldset aria-describedby={describedBy(id, field.help, error)}>
+        <legend className="mb-1 font-semibold">
+          {field.label} <span className="ms-1 text-sm font-normal text-ink/70">{field.required ? "" : "(optional)"}</span>
+        </legend>
+        {field.help && (
+          <p id={`${id}-help`} className="mb-2 text-sm text-ink/70">
+            {field.help}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {field.options.map((o) => {
+            const on = picked.includes(o.value);
+            return (
+              <label key={o.value} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 px-4 font-semibold ${on ? "border-indigo bg-indigo text-white" : "border-ink/30 bg-white"}`}>
+                <input
+                  type="checkbox"
+                  checked={on}
+                  onChange={(e) => set(field.name, e.target.checked ? [...picked, o.value] : picked.filter((v) => v !== o.value))}
+                  className="size-4 accent-magenta"
+                />
+                {o.label}
+              </label>
+            );
+          })}
+        </div>
+        {error && (
+          <p id={`${id}-error`} className="mt-1.5 text-sm font-semibold text-magenta">
+            {error}
+          </p>
+        )}
+      </fieldset>
+    );
+  }
+
   if (field.type === "links") {
     return (
       <FieldShell id={id} label={field.label} help={field.help} error={error}>

@@ -142,6 +142,10 @@ export const en = {
     intro: "The people who gave their time to our teams: speakers, mentors and judges.",
     empty: "Our first speakers and mentors will appear here after the opening sessions.",
     visit: "Profile",
+    back: "All mentors & speakers",
+    linkedIn: "View profile",
+    tookPart: "Took part in",
+    open: "Read more about",
   },
   startups: {
     title: "Startups",

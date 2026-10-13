@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { EmptyState } from "@/components/site/empty-state";
 import { SectionHeading } from "@/components/site/section-heading";
 import { getPeople } from "@/lib/data/public";
-import { getDictionary, langFrom } from "@/lib/i18n";
+import { getDictionary, langFrom, localePath } from "@/lib/i18n";
 import { personRoleLabel } from "@/lib/labels";
 import { mediaUrl } from "@/lib/media";
-import type { PersonRole } from "@/lib/types";
 
 
 export const revalidate = 3600;
@@ -34,12 +34,10 @@ export default async function PeoplePage({ params }: { params: Promise<{ lang: s
           {people.map((p, i) => {
             const photo = mediaUrl(p.photo_path);
             return (
-              <li key={p.id} className={i % 4 === 1 ? "lg:mt-10" : i % 4 === 3 ? "lg:mt-5" : ""}>
-                <article>
-                  <div
-                    className={`relative aspect-[4/5] overflow-hidden rounded-[var(--radius)] border-[3px] border-ink shadow-[var(--shadow-hard)] ${TONES[i % 3]}`}
-                    style={{ transform: `rotate(${i % 3 === 0 ? -1 : i % 3 === 1 ? 1 : 0}deg)` }}
-                  >
+              <li key={p.id}>
+                {/* The whole card opens the person's page: bio, profile link and events. */}
+                <Link href={localePath(lang, `/people/${p.slug}`)} className="group block">
+                  <div className={`relative aspect-[4/5] overflow-hidden rounded-[var(--radius)] border-[3px] border-ink shadow-[var(--shadow-hard)] transition-transform group-hover:-translate-y-1 ${TONES[i % 3]}`}>
                     {photo ? (
                       <Image src={photo} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
                     ) : (
@@ -48,24 +46,18 @@ export default async function PeoplePage({ params }: { params: Promise<{ lang: s
                       </span>
                     )}
                   </div>
-                  <h2 className="mt-4 text-xl font-extrabold text-indigo">{p.name}</h2>
-                  {p.headline && <p className="text-ink/80">{p.headline}</p>}
+                  <h2 dir="auto" className="mt-4 text-xl font-extrabold text-indigo group-hover:underline sm:text-2xl">{p.name}</h2>
+                  {p.headline && <p dir="auto" className="mt-1 text-base font-semibold text-ink/85 sm:text-lg">{p.headline}</p>}
                   {p.roles.length > 0 && (
                     <p className="mt-2 flex flex-wrap gap-1.5">
                       {p.roles.map((r) => (
                         <span key={r} className="rounded-md bg-lavender px-2 py-0.5 text-xs font-bold tracking-wide text-indigo uppercase">
-                          {personRoleLabel(r as PersonRole, lang)}
+                          {personRoleLabel(r, lang)}
                         </span>
                       ))}
                     </p>
                   )}
-                  {p.bio && <p className="mt-2 text-sm text-ink/80">{p.bio}</p>}
-                  {p.link && (
-                    <a href={p.link} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 inline-flex min-h-11 items-center font-bold text-magenta underline underline-offset-4">
-                      {t.people.visit}
-                    </a>
-                  )}
-                </article>
+                </Link>
               </li>
             );
           })}

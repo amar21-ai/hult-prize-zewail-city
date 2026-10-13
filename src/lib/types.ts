@@ -67,6 +67,8 @@ export type Person = {
   photo_path: string | null;
   photo_alt: string | null;
   link: string | null;
+  /** Chosen in their profile; event roles are added when shown. */
+  roles?: PersonRole[];
   status: ContentStatus;
 };
 
