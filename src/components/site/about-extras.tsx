@@ -67,7 +67,7 @@ export function AboutJourney({ lang }: { lang: Locale }) {
         {/* The connecting line: down the side on phones, across on wide screens. */}
         <span aria-hidden="true" className="absolute start-[1.6rem] top-4 bottom-4 border-s-[3px] border-dashed border-indigo/40 lg:start-8 lg:end-8 lg:top-[1.6rem] lg:bottom-auto lg:border-s-0 lg:border-t-[3px]" />
         {t.stages.map((s, i) => (
-          <li key={s.name} className="relative grid grid-cols-[3.25rem_1fr] gap-4 lg:grid-cols-1 lg:gap-0">
+          <li key={s.name} className="relative grid content-start grid-cols-[3.25rem_1fr] gap-4 lg:grid-cols-1 lg:gap-0">
             <span
               aria-hidden="true"
               className={`relative grid size-13 place-items-center rounded-full border-[3px] border-ink font-display text-xl font-extrabold shadow-[3px_3px_0_0_var(--ink)] ${

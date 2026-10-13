@@ -31,7 +31,7 @@ export function PageBlocks({ blocks, offset = 0 }: { blocks: PageBlock[]; offset
 
         if (accent) {
           return (
-            <section key={b.id} className={`sticker -rotate-1 bg-indigo p-6 text-white sm:p-10 lg:ms-[12%] ${hasPhoto ? "grid items-center gap-8 lg:grid-cols-2" : ""}`}>
+            <section key={b.id} className={`sticker bg-indigo p-6 text-white sm:p-10 ${hasPhoto ? "grid items-center gap-8 lg:grid-cols-2" : ""}`}>
               <div>
                 {heading}
                 {body}
