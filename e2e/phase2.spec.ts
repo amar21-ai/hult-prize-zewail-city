@@ -83,8 +83,8 @@ test("startup appears publicly only with consent", async ({ page }) => {
 test("news gets a publish date and shows on the home page", async ({ page }) => {
   await login(page, E2E.admin.email, E2E.admin.password);
   await page.goto("/admin/news/new");
-  await page.getByLabel("Headline").fill(newsTitle);
-  await page.getByRole("textbox", { name: /^Text/ }).fill("Applications are **open**. <script>alert(1)</script>");
+  await page.locator("#f-title").fill(newsTitle);
+  await page.locator("#f-body").fill("Applications are **open**. <script>alert(1)</script>");
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page).toHaveURL(/\/admin\/news\/[0-9a-f-]{36}/);
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { langFrom } from "@/lib/i18n";
+import { inLang } from "@/lib/i18n/content";
 import { NewsArticle } from "@/components/site/news-article";
 import { getAnnouncementBySlug, getAnnouncementSlugs } from "@/lib/data/public";
 import { mediaUrl } from "@/lib/media";
@@ -13,8 +14,10 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }): Promise<Metadata> {
-  const post = await getAnnouncementBySlug((await params).slug);
-  if (!post) return {};
+  const { lang, slug } = await params;
+  const found = await getAnnouncementBySlug(slug);
+  if (!found) return {};
+  const post = inLang(lang === "ar" ? "ar" : "en", found);
   const description = post.body ? excerpt(post.body, 160) : undefined;
   // Shared links (WhatsApp, LinkedIn…) preview the post's poster when it has one.
   const cover = mediaUrl(post.cover_path);
@@ -31,5 +34,5 @@ export default async function NewsPostPage({ params }: { params: Promise<{ lang:
   const lang = await langFrom(params);
   const post = await getAnnouncementBySlug((await params).slug);
   if (!post) notFound();
-  return <NewsArticle lang={lang} post={post} />;
+  return <NewsArticle lang={lang} post={inLang(lang, post)} />;
 }

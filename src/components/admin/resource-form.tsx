@@ -128,6 +128,7 @@ function FieldInput({
     "aria-invalid": Boolean(error),
     "aria-describedby": describedBy(id, field.help, error),
     required: field.required,
+    ...(field.rtl && { dir: "rtl" as const, lang: "ar" }),
   };
 
   if (field.type === "checkbox") {

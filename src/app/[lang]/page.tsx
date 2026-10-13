@@ -27,6 +27,7 @@ import { mediaUrl } from "@/lib/media";
 import { excerpt } from "@/lib/text";
 import type { EventWithRelations, SeasonStats, Sponsor } from "@/lib/types";
 import { getDictionary, localePath, langFrom } from "@/lib/i18n";
+import { allInLang } from "@/lib/i18n/content";
 
 
 export const revalidate = 3600;
@@ -216,7 +217,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             </Link>
           </div>
           <ul className="mt-8 grid gap-5 md:grid-cols-3">
-            {news.map((p, i) => (
+            {allInLang(lang, news).map((p, i) => (
               <li key={p.id}>
                 <Link
                   href={localePath(lang, `/news/${p.slug}`)}
@@ -230,8 +231,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                   <time dateTime={p.published_at ?? p.created_at} className="text-sm font-bold text-indigo">
                     {formatDate(p.published_at ?? p.created_at, {}, lang)}
                   </time>
-                  <h3 className="mt-2 text-2xl font-extrabold text-indigo group-hover:underline">{p.title}</h3>
-                  {p.body && <p className="mt-2 text-ink/80">{excerpt(p.body, 120)}</p>}
+                  <h3 dir="auto" className="mt-2 text-2xl font-extrabold text-indigo group-hover:underline">{p.title}</h3>
+                  {p.body && <p dir="auto" className="mt-2 text-ink/80">{excerpt(p.body, 120)}</p>}
                 </Link>
               </li>
             ))}

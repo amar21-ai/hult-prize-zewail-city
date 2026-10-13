@@ -5,6 +5,7 @@ import { ArrowRight } from "@/components/icons";
 import { Markdown } from "@/components/site/markdown";
 import { SectionHeading } from "@/components/site/section-heading";
 import { getFaqs, getSiteSettings } from "@/lib/data/public";
+import { allInLang } from "@/lib/i18n/content";
 import { getDictionary, langFrom, localePath, type Locale } from "@/lib/i18n";
 import { SOCIAL_LABELS, type SocialNetwork } from "@/lib/social";
 import { ContactForm } from "./contact-form";
@@ -83,7 +84,7 @@ async function HelpPanel({ lang }: { lang: Locale }) {
 export default async function FaqPage({ params }: { params: Promise<{ lang: string }> }) {
   const lang = await langFrom(params);
   const t = getDictionary(lang);
-  const faqs = await getFaqs();
+  const faqs = allInLang(lang, await getFaqs());
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-16">
@@ -102,7 +103,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: stri
                   <li key={f.id}>
                     <details className="group sticker bg-white open:bg-lavender" open={i === 0}>
                       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 p-5 text-xl font-extrabold text-indigo [&::-webkit-details-marker]:hidden">
-                        {f.question}
+                        <span dir="auto">{f.question}</span>
                         <span aria-hidden="true" className="font-display text-3xl text-magenta transition-transform duration-150 group-open:rotate-45">
                           +
                         </span>

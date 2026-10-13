@@ -12,8 +12,9 @@ test("Arabic pages are right-to-left with Arabic navigation and /ar links", asyn
   await expect(page).toHaveURL(/\/ar\/academy$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("الأكاديمية");
   await expect(page.getByRole("heading", { name: "المسار المفتوح" })).toBeVisible();
-  // Content entered by admins is shown as written.
-  await expect(page.getByText("Entrepreneurial Mindset")).toBeVisible();
+  // Admin content shows its Arabic version on the Arabic site.
+  await expect(page.getByRole("heading", { name: /عقلية ريادة الأعمال/ })).toBeVisible();
+  await expect(page.getByText("Entrepreneurial Mindset")).toHaveCount(0);
 });
 
 test("the language switch keeps you on the same page", async ({ page }) => {

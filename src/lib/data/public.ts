@@ -169,13 +169,11 @@ export const getPeople = () =>
   });
 
 export const getPage = (slug: string, client?: DB) =>
-  safe<{ title: string; blocks: PageBlock[] } | null>(null, async () => {
-    const { data, error } = await db(client).from("pages").select("title, blocks").eq("slug", slug).maybeSingle();
+  safe<{ title: string; title_ar: string | null; blocks: PageBlock[] } | null>(null, async () => {
+    const { data, error } = await db(client).from("pages").select("title, title_ar, blocks").eq("slug", slug).maybeSingle();
     if (error) throw error;
     if (!data) return null;
-    // Never render an empty section.
-    const blocks = ((data.blocks ?? []) as PageBlock[]).filter((b) => b.heading?.trim() || b.body?.trim());
-    return { title: data.title as string, blocks };
+    return { title: data.title as string, title_ar: (data.title_ar as string | null) ?? null, blocks: (data.blocks ?? []) as PageBlock[] };
   });
 
 export const getSiteSettings = () =>
@@ -259,7 +257,7 @@ export const getSponsors = (seasonId: string) =>
     return (data ?? []) as Sponsor[];
   });
 
-const NEWS_COLUMNS = "id, title, slug, body, published_at, created_at, cover_path, cover_alt, cta_label, cta_url";
+const NEWS_COLUMNS = "id, title, slug, body, published_at, created_at, cover_path, cover_alt, cta_label, cta_url, title_ar, body_ar, cta_label_ar";
 
 export const getAnnouncements = (limit?: number) =>
   safe<Announcement[]>([], async () => {
@@ -286,7 +284,7 @@ export const getAnnouncementSlugs = () =>
 
 export const getFaqs = () =>
   safe<Faq[]>([], async () => {
-    const { data, error } = await db().from("faqs").select("id, question, answer, sort_order").order("sort_order").order("question");
+    const { data, error } = await db().from("faqs").select("id, question, answer, question_ar, answer_ar, sort_order").order("sort_order").order("question");
     if (error) throw error;
     return (data ?? []) as Faq[];
   });

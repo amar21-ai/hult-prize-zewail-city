@@ -43,11 +43,13 @@ export function validateFields(fields: Field[], input: Values): { data: Values; 
             id: String(v?.id ?? crypto.randomUUID()).slice(0, 40),
             heading: String(v?.heading ?? "").trim().slice(0, 200),
             body: String(v?.body ?? "").trim().slice(0, 8000),
+            heading_ar: String(v?.heading_ar ?? "").trim().slice(0, 200),
+            body_ar: String(v?.body_ar ?? "").trim().slice(0, 8000),
             image_path: path || null,
             image_alt: path ? String(v?.image_alt ?? "").trim().slice(0, 300) : null,
           };
         })
-        .filter((b) => b.heading || b.body || b.image_path);
+        .filter((b) => b.heading || b.body || b.heading_ar || b.body_ar || b.image_path);
       cleaned.forEach((b, i) => {
         if (b.image_path && (!/^pages\/[a-z0-9/_.-]+$/i.test(b.image_path) || b.image_path.includes(".."))) errors[f.name] = `Upload the photo in section ${i + 1} again.`;
         else if (b.image_path && !b.image_alt) errors[f.name] = `Describe the photo in section ${i + 1}.`;

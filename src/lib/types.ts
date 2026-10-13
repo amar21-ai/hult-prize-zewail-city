@@ -105,6 +105,10 @@ export type AcademySession = {
   title: string;
   content: string | null;
   deliverable: string | null;
+  /** Optional Arabic versions, shown on the Arabic site. */
+  title_ar?: string | null;
+  content_ar?: string | null;
+  deliverable_ar?: string | null;
   event_id: string | null;
   slides_url: string | null;
   recording_url: string | null;
@@ -134,7 +138,16 @@ export type BoardMember = {
 };
 
 /** One editable page section. The photo is optional; its description is required when there is one. */
-export type PageBlock = { id: string; heading?: string; body?: string; image_path?: string | null; image_alt?: string | null };
+export type PageBlock = {
+  id: string;
+  heading?: string;
+  body?: string;
+  /** Optional Arabic versions, shown on the Arabic site. */
+  heading_ar?: string;
+  body_ar?: string;
+  image_path?: string | null;
+  image_alt?: string | null;
+};
 
 export type SiteSettings = {
   hero_title: string | null;
@@ -197,9 +210,13 @@ export type Announcement = {
   /** Optional button, e.g. "Register now" → a Google Form. */
   cta_label: string | null;
   cta_url: string | null;
+  /** Optional Arabic versions, shown on the Arabic site. */
+  title_ar?: string | null;
+  body_ar?: string | null;
+  cta_label_ar?: string | null;
 };
 
-export type Faq = { id: string; question: string; answer: string; sort_order: number };
+export type Faq = { id: string; question: string; answer: string; question_ar?: string | null; answer_ar?: string | null; sort_order: number };
 
 export type CompetitionResult = {
   id: string;

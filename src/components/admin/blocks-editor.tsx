@@ -34,6 +34,30 @@ export function BlocksEditor({ value, onChange }: { value: PageBlock[]; onChange
               rows={5}
               className={inputClass}
             />
+            <fieldset className="space-y-2 rounded-lg bg-lavender p-3">
+              <legend className="px-1 text-sm font-semibold">
+                In Arabic <span className="font-normal text-ink/70">(optional: shown on the Arabic site; empty shows the English)</span>
+              </legend>
+              <input
+                aria-label={`Section ${i + 1} heading in Arabic`}
+                dir="rtl"
+                lang="ar"
+                value={block.heading_ar ?? ""}
+                onChange={(e) => update(block.id, { heading_ar: e.target.value })}
+                placeholder="عنوان القسم"
+                className={`${inputClass} font-semibold`}
+              />
+              <textarea
+                aria-label={`Section ${i + 1} text in Arabic`}
+                dir="rtl"
+                lang="ar"
+                value={block.body_ar ?? ""}
+                onChange={(e) => update(block.id, { body_ar: e.target.value })}
+                placeholder="النص"
+                rows={5}
+                className={inputClass}
+              />
+            </fieldset>
             <ImageField
               id={`block-${block.id}-photo`}
               folder="pages"

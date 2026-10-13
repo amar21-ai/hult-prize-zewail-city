@@ -11,9 +11,11 @@ import { Markdown } from "./markdown";
 export function NewsCta({ post, lang = "en", className = "" }: { post: Announcement; lang?: Locale; className?: string }) {
   if (!post.cta_url) return null;
   const t = getDictionary(lang).news;
+  // An English label never shows on the Arabic site: its own label, or the Arabic default.
+  const label = (lang === "ar" ? post.cta_label_ar : post.cta_label) || t.ctaDefault;
   return (
     <a href={post.cta_url} target="_blank" rel="noopener noreferrer" className={`btn bg-magenta text-lg text-white ${className}`}>
-      <span dir="auto">{post.cta_label || t.ctaDefault}</span>
+      <span dir="auto">{label}</span>
       <ArrowRight size={20} />
       <span className="sr-only">{t.opensNewTab}</span>
     </a>

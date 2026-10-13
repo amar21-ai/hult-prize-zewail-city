@@ -4,7 +4,8 @@
 
 export type Option = { value: string; label: string };
 
-type Base = { name: string; label: string; help?: string; required?: boolean; wide?: boolean };
+/** rtl: an Arabic version of another field, typed right-to-left. */
+type Base = { name: string; label: string; help?: string; required?: boolean; wide?: boolean; rtl?: boolean };
 
 export type Field =
   | (Base & { type: "text" | "url" | "email"; max?: number; placeholder?: string })
@@ -43,6 +44,14 @@ export type Resource = {
   /** Public page to look at after saving. */
   publicPath?: (row: Record<string, unknown>) => string;
 };
+
+const AR_HELP = "Optional. Shown on the Arabic site; leave empty to show the English there.";
+
+/** A text field followed by its Arabic twin (same type and limits, never required). */
+function withArabic(field: Field & { type: "text" | "textarea" | "markdown" }, label: string): Field[] {
+  const { placeholder: _, ...rest } = field as Field & { placeholder?: string };
+  return [field, { ...rest, name: `${field.name}_ar`, label, required: false, rtl: true, help: AR_HELP }];
+}
 
 const seasonField: Field = {
   name: "season_id",
@@ -124,15 +133,18 @@ export const resources: Record<string, Resource> = {
         ],
       },
       { name: "number", label: "Session number", type: "number", required: true, min: 1, max: 50 },
-      { name: "title", label: "Title", type: "text", required: true, max: 140 },
-      { name: "content", label: "What it covers", type: "markdown", rows: 5, help: "Short description. Markdown allowed." },
-      {
-        name: "deliverable",
-        label: "Deliverable",
-        type: "text",
-        max: 200,
-        help: "Team track: what teams leave the session with.",
-      },
+      ...withArabic({ name: "title", label: "Title", type: "text", required: true, max: 140 }, "Title in Arabic"),
+      ...withArabic({ name: "content", label: "What it covers", type: "markdown", rows: 5, help: "Short description. Markdown allowed." }, "What it covers, in Arabic"),
+      ...withArabic(
+        {
+          name: "deliverable",
+          label: "Deliverable",
+          type: "text",
+          max: 200,
+          help: "Team track: what teams leave the session with.",
+        },
+        "Deliverable in Arabic",
+      ),
       {
         name: "event_id",
         label: "Linked event",
@@ -234,13 +246,13 @@ export const resources: Record<string, Resource> = {
     order: [{ column: "title", ascending: true }],
     publicPath: (row) => (row.slug === "about-the-competition" ? "/about" : "/"),
     fields: [
-      { name: "title", label: "Page title", type: "text", required: true, max: 120 },
+      ...withArabic({ name: "title", label: "Page title", type: "text", required: true, max: 120 }, "Page title in Arabic"),
       {
         name: "blocks",
         label: "Sections",
         type: "blocks",
         wide: true,
-        help: "Each section has a heading and text. Drag to reorder. Markdown allowed in the text.",
+        help: "Each section has a heading and text, plus optional Arabic versions for the Arabic site. Drag to reorder. Markdown allowed in the text.",
       },
     ],
   },
@@ -344,16 +356,19 @@ export const resources: Record<string, Resource> = {
     ],
     publicPath: (row) => `/news/${row.slug}`,
     fields: [
-      { name: "title", label: "Headline", type: "text", required: true, max: 140 },
-      {
-        name: "body",
-        label: "Text",
-        type: "markdown",
-        rows: 10,
-        max: 20000,
-        wide: true,
-        help: "Use **bold**, lists with - , and [links](https://…). The date is set automatically when you publish.",
-      },
+      ...withArabic({ name: "title", label: "Headline", type: "text", required: true, max: 140 }, "Headline in Arabic"),
+      ...withArabic(
+        {
+          name: "body",
+          label: "Text",
+          type: "markdown",
+          rows: 10,
+          max: 20000,
+          wide: true,
+          help: "Use **bold**, lists with - , and [links](https://…). The date is set automatically when you publish.",
+        },
+        "Text in Arabic",
+      ),
       {
         name: "cover_path",
         label: "Cover image",
@@ -364,9 +379,10 @@ export const resources: Record<string, Resource> = {
         help: "Optional. Your announcement poster or a photo. Shown whole, never cropped, so text on a poster stays readable. In the description, write what the poster says.",
       },
       { name: "cta_label", label: "Button text", type: "text", max: 40, placeholder: "e.g. Register now", help: "Optional. A big button on the post. Leave empty for “Register”." },
+      { name: "cta_label_ar", label: "Button text in Arabic", type: "text", max: 40, rtl: true, placeholder: "مثال: سجّل الآن", help: "Optional. Leave empty for “سجّل الآن”." },
       { name: "cta_url", label: "Button link", type: "url", help: "Where the button goes, e.g. your Google Form. Must start with https://" },
     ],
-    check: (d): Record<string, string> => (d.cta_label && !d.cta_url ? { cta_url: "Add the link the button should open." } : {}),
+    check: (d): Record<string, string> => ((d.cta_label || d.cta_label_ar) && !d.cta_url ? { cta_url: "Add the link the button should open." } : {}),
   },
 
   faq: {
@@ -383,8 +399,8 @@ export const resources: Record<string, Resource> = {
     order: [{ column: "sort_order", ascending: true }],
     publicPath: () => "/faq",
     fields: [
-      { name: "question", label: "Question", type: "text", required: true, max: 200 },
-      { name: "answer", label: "Answer", type: "markdown", required: true, rows: 5, max: 4000 },
+      ...withArabic({ name: "question", label: "Question", type: "text", required: true, max: 200 }, "Question in Arabic"),
+      ...withArabic({ name: "answer", label: "Answer", type: "markdown", required: true, rows: 5, max: 4000 }, "Answer in Arabic"),
       { name: "sort_order", label: "Order", type: "number", min: 0, max: 999, emptyValue: 0, help: "Lower numbers show first." },
     ],
   },

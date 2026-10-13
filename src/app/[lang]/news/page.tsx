@@ -7,6 +7,7 @@ import { SectionHeading } from "@/components/site/section-heading";
 import { getAnnouncements } from "@/lib/data/public";
 import { formatDate } from "@/lib/format";
 import { getDictionary, localePath, langFrom } from "@/lib/i18n";
+import { allInLang } from "@/lib/i18n/content";
 import { excerpt } from "@/lib/text";
 
 
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function NewsPage({ params }: { params: Promise<{ lang: string }> }) {
   const lang = await langFrom(params);
   const t = getDictionary(lang);
-  const posts = await getAnnouncements();
+  const posts = allInLang(lang, await getAnnouncements());
   const [first, ...rest] = posts;
 
   return (
@@ -45,7 +46,7 @@ export default async function NewsPage({ params }: { params: Promise<{ lang: str
                   {formatDate(first.published_at ?? first.created_at, {}, lang)}
                 </time>
                 <h2 dir="auto" className="mt-5 max-w-4xl text-[clamp(2rem,5vw,3.5rem)] font-extrabold group-hover:underline">{first.title}</h2>
-                {first.body && <p className="mt-4 max-w-2xl text-lg text-white/90">{excerpt(first.body, 260)}</p>}
+                {first.body && <p dir="auto" className="mt-4 max-w-2xl text-lg text-white/90">{excerpt(first.body, 260)}</p>}
                 <span className="mt-6 inline-flex items-center gap-2 font-bold text-pink">
                   {t.news.readMore} <ArrowRight />
                 </span>
@@ -75,7 +76,7 @@ export default async function NewsPage({ params }: { params: Promise<{ lang: str
                     </div>
                     <div>
                       <h2 dir="auto" className="text-2xl font-extrabold text-indigo group-hover:underline sm:text-3xl">{p.title}</h2>
-                      {p.body && <p className="mt-2 max-w-3xl text-ink/80">{excerpt(p.body, 180)}</p>}
+                      {p.body && <p dir="auto" className="mt-2 max-w-3xl text-ink/80">{excerpt(p.body, 180)}</p>}
                     </div>
                   </Link>
                 </li>

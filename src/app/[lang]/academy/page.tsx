@@ -7,6 +7,7 @@ import { SectionHeading } from "@/components/site/section-heading";
 import { Stamp } from "@/components/ui/stamp";
 import { getAcademy, getCurrentSeason, type AcademySessionWithEvent } from "@/lib/data/public";
 import { getDictionary, localePath, langFrom, type Locale } from "@/lib/i18n";
+import { allInLang } from "@/lib/i18n/content";
 
 
 export const revalidate = 3600;
@@ -30,7 +31,7 @@ function SessionCard({ s, tone, tilt, lang }: { s: AcademySessionWithEvent; tone
         >
           {s.number}
         </span>
-        <h3 className={`min-w-0 pt-1 text-2xl font-extrabold [overflow-wrap:anywhere] hyphens-auto sm:text-3xl ${dark ? "text-white" : "text-indigo"}`}>
+        <h3 dir="auto" className={`min-w-0 pt-1 text-2xl font-extrabold [overflow-wrap:anywhere] hyphens-auto sm:text-3xl ${dark ? "text-white" : "text-indigo"}`}>
           <span className="sr-only">
             {t.academy.session} {s.number}:{" "}
           </span>
@@ -43,7 +44,7 @@ function SessionCard({ s, tone, tilt, lang }: { s: AcademySessionWithEvent; tone
           <span className={`block text-xs font-extrabold tracking-[0.12em] uppercase ${dark ? "text-pink" : "text-magenta"}`}>
             {t.academy.deliverable}
           </span>
-          <span className="mt-1 block text-lg font-bold">{s.deliverable}</span>
+          <span dir="auto" className="mt-1 block text-lg font-bold">{s.deliverable}</span>
         </p>
       )}
       {(s.event || s.slides_url || s.recording_url) && (
@@ -73,7 +74,7 @@ export default async function AcademyPage({ params }: { params: Promise<{ lang: 
   const lang = await langFrom(params);
   const t = getDictionary(lang);
   const season = await getCurrentSeason();
-  const sessions = season ? await getAcademy(season.id) : [];
+  const sessions = season ? allInLang(lang, await getAcademy(season.id)) : [];
   const open = sessions.filter((s) => s.track === "open");
   const team = sessions.filter((s) => s.track === "team");
 

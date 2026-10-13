@@ -91,7 +91,7 @@ All of these work the same way (a list, then a form with Save draft / Publish):
 
 Text boxes understand simple formatting: `**bold**`, lists starting with `- `, and links like `[our form](https://…)`.
 
-Arabic text works anywhere and is shown right-to-left automatically.
+**Arabic versions.** Academy sessions, News, FAQ and the About page have optional *… in Arabic* boxes next to the English ones (page sections have an *In Arabic* box). The Arabic site shows the Arabic text where you filled it in, and the English text where you didn't, so nothing goes blank while a translation is pending. A news button with no Arabic text shows *سجّل الآن* on the Arabic site.
 
 ---
 
