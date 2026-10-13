@@ -350,7 +350,6 @@ export const ar: Dictionary = {
       { value: "200K+", label: "مشارك كل عام" },
       { value: "2010", label: "تُقام كل عام منذ" },
     ],
-    source: "المصدر: hultprize.org",
     journeyTitle: "الطريق إلى مليون دولار",
     journeyIntro: "خمس مراحل خلال عام واحد، تبدأ هنا في الحرم الجامعي.",
     youAreHere: "مدينة زويل هنا",

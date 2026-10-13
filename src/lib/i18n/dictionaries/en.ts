@@ -350,7 +350,6 @@ export const en = {
       { value: "200K+", label: "participants every year" },
       { value: "2010", label: "running every year since" },
     ],
-    source: "Source: hultprize.org",
     journeyTitle: "The road to $1M",
     journeyIntro: "Five rounds over one year. It starts right here on campus.",
     youAreHere: "Zewail City is here",

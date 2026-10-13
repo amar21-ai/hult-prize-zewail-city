@@ -41,7 +41,7 @@ export function AboutNumbers({ lang }: { lang: Locale }) {
       </h2>
       <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
         {t.numbers.map((n) => (
-          <div key={n.value} className="flex flex-col-reverse">
+          <div key={n.value} className="flex flex-col-reverse justify-end">
             <dt className="mt-1 text-base leading-snug text-white/85">{n.label}</dt>
             <dd dir="ltr" className="font-display text-[clamp(2.5rem,7vw,4.5rem)] leading-none font-extrabold text-white rtl:text-end">
               {n.value}
@@ -49,7 +49,6 @@ export function AboutNumbers({ lang }: { lang: Locale }) {
           </div>
         ))}
       </dl>
-      <p className="mt-6 text-sm text-white/70">{t.source}</p>
     </section>
   );
 }
