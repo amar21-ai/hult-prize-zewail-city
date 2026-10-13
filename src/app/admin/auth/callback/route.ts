@@ -10,12 +10,16 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type") as EmailOtpType | null;
   const supabase = await createSupabaseServerClient();
 
-  let ok = false;
-  if (code) {
-    ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
-  } else if (tokenHash && type) {
-    ok = !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type })).error;
+  // One-time links (invites, new sign-in links) go to a page with a Continue
+  // button, so link previews in WhatsApp or email can't use them up.
+  if (tokenHash && type) {
+    const confirm = new URL("/admin/auth/confirm", origin);
+    confirm.searchParams.set("token_hash", tokenHash);
+    confirm.searchParams.set("type", type);
+    return NextResponse.redirect(confirm);
   }
+
+  const ok = Boolean(code) && !(await supabase.auth.exchangeCodeForSession(code!)).error;
 
   // Invited people set a password on first visit.
   const destination = type === "invite" || type === "recovery" ? "/admin/account?welcome=1" : "/admin";

@@ -14,7 +14,7 @@ export type InviteResult =
   | { ok: false; error: string };
 
 function callbackLink(tokenHash: string, type: "invite" | "recovery") {
-  const url = new URL("/admin/auth/callback", env.siteUrl);
+  const url = new URL("/admin/auth/confirm", env.siteUrl);
   url.searchParams.set("token_hash", tokenHash);
   url.searchParams.set("type", type);
   return url.toString();

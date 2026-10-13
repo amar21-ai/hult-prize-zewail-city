@@ -383,6 +383,11 @@ export const en = {
     linkSent: "Check your inbox for a sign-in link.",
     invalid: "That email and password don't match. Try again or use a sign-in link.",
     linkExpired: "That sign-in link has expired or was already used. Sign in with your password or request a new link.",
+    confirmTitle: "Sign in",
+    confirmIntro: "Tap Continue to sign in to the admin.",
+    confirmInviteTitle: "Welcome!",
+    confirmInviteIntro: "You've been invited to help run the Hult Prize at Zewail City website. Tap Continue, then choose your password.",
+    confirmButton: "Continue",
     noAccess:
       "Your account exists but has no admin or editor access yet. Ask a current admin to give you a role.",
   },
