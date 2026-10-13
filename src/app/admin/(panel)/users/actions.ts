@@ -58,12 +58,10 @@ export async function inviteUser(input: z.input<typeof inviteSchema>): Promise<I
     };
   }
 
-  // Invited users start as editors (database trigger); promote if asked.
-  if (role === "admin") {
-    const supabase = await createSupabaseServerClient();
-    const { error: roleError } = await supabase.from("profiles").update({ role: "admin" }).eq("id", data.user.id);
-    if (roleError) return { ok: false, error: friendlyDbError(roleError) };
-  }
+  // Set the role explicitly. The signup trigger can't rely on invited_at:
+  // Supabase fills it in after the user row is inserted, so the trigger sees null.
+  const { error: roleError } = await service.from("profiles").update({ role, display_name }).eq("id", data.user.id);
+  if (roleError) return { ok: false, error: friendlyDbError(roleError) };
 
   const link = callbackLink(data.properties.hashed_token, "invite");
   const emailed = await sendEmail(
