@@ -182,6 +182,8 @@ export const en = {
     back: "All news",
     readMore: "Read",
     allNews: "All news",
+    ctaDefault: "Register",
+    opensNewTab: "(opens in a new tab)",
   },
   faq: {
     title: "FAQ & contact",

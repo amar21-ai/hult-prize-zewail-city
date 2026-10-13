@@ -354,7 +354,19 @@ export const resources: Record<string, Resource> = {
         wide: true,
         help: "Use **bold**, lists with - , and [links](https://…). The date is set automatically when you publish.",
       },
+      {
+        name: "cover_path",
+        label: "Cover image",
+        type: "image",
+        altField: "cover_alt",
+        folder: "news",
+        maxEdge: 2000,
+        help: "Optional. Your announcement poster or a photo. Shown whole, never cropped, so text on a poster stays readable. In the description, write what the poster says.",
+      },
+      { name: "cta_label", label: "Button text", type: "text", max: 40, placeholder: "e.g. Register now", help: "Optional. A big button on the post. Leave empty for “Register”." },
+      { name: "cta_url", label: "Button link", type: "url", help: "Where the button goes, e.g. your Google Form. Must start with https://" },
     ],
+    check: (d): Record<string, string> => (d.cta_label && !d.cta_url ? { cta_url: "Add the link the button should open." } : {}),
   },
 
   faq: {

@@ -1,10 +1,36 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft } from "@/components/icons";
+import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { formatDate } from "@/lib/format";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
+import { mediaUrl } from "@/lib/media";
 import type { Announcement } from "@/lib/types";
 import { Markdown } from "./markdown";
 
+/** The post's button (e.g. "Register now" → a Google Form). Opens in a new tab. */
+export function NewsCta({ post, lang = "en", className = "" }: { post: Announcement; lang?: Locale; className?: string }) {
+  if (!post.cta_url) return null;
+  const t = getDictionary(lang).news;
+  return (
+    <a href={post.cta_url} target="_blank" rel="noopener noreferrer" className={`btn bg-magenta text-lg text-white ${className}`}>
+      <span dir="auto">{post.cta_label || t.ctaDefault}</span>
+      <ArrowRight size={20} />
+      <span className="sr-only">{t.opensNewTab}</span>
+    </a>
+  );
+}
+
+/**
+ * Cover image shown whole at its own shape (posters carry text, so never cropped).
+ * The width/height only reserve space; CSS keeps the real proportions.
+ */
+export function NewsCover({ post, sizes, priority = false, className = "" }: { post: Announcement; sizes: string; priority?: boolean; className?: string }) {
+  const src = mediaUrl(post.cover_path);
+  if (!src) return null;
+  return (
+    <Image src={src} alt={post.cover_alt ?? ""} width={1200} height={1200} sizes={sizes} priority={priority} className={`h-auto w-full ${className}`} />
+  );
+}
 
 export function NewsArticle({ post, lang = "en" }: { post: Announcement; lang?: Locale }) {
   const t = getDictionary(lang);
@@ -18,7 +44,14 @@ export function NewsArticle({ post, lang = "en" }: { post: Announcement; lang?: 
         {formatDate(date, {}, lang)}
       </time>
       <h1 dir="auto" className="mt-5 text-[clamp(2.5rem,7vw,5rem)] font-extrabold text-indigo">{post.title}</h1>
+      {post.cover_path && (
+        <div className="sticker mx-auto mt-8 max-w-2xl overflow-hidden">
+          <NewsCover post={post} sizes="(min-width: 768px) 672px, 100vw" priority />
+        </div>
+      )}
+      <NewsCta post={post} lang={lang} className="mt-8" />
       {post.body && <Markdown className="mt-8 text-xl leading-relaxed">{post.body}</Markdown>}
+      {post.cta_url && post.body && post.body.length > 600 && <NewsCta post={post} lang={lang} className="mt-8" />}
     </article>
   );
 }

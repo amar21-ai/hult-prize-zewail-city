@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { langFrom } from "@/lib/i18n";
 import { NewsArticle } from "@/components/site/news-article";
 import { getAnnouncementBySlug, getAnnouncementSlugs } from "@/lib/data/public";
+import { mediaUrl } from "@/lib/media";
 import { excerpt } from "@/lib/text";
 
 export const revalidate = 3600;
@@ -13,7 +14,17 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }): Promise<Metadata> {
   const post = await getAnnouncementBySlug((await params).slug);
-  return post ? { title: post.title, description: post.body ? excerpt(post.body, 160) : undefined } : {};
+  if (!post) return {};
+  const description = post.body ? excerpt(post.body, 160) : undefined;
+  // Shared links (WhatsApp, LinkedIn…) preview the post's poster when it has one.
+  const cover = mediaUrl(post.cover_path);
+  const images = cover ? [{ url: cover, alt: post.cover_alt ?? post.title }] : undefined;
+  return {
+    title: post.title,
+    description,
+    openGraph: { title: post.title, description, type: "article", ...(images && { images }) },
+    twitter: { card: cover ? "summary_large_image" : "summary", ...(images && { images }) },
+  };
 }
 
 export default async function NewsPostPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {

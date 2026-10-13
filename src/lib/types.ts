@@ -191,6 +191,12 @@ export type Announcement = {
   body: string | null;
   published_at: string | null;
   created_at: string;
+  /** Optional poster or photo, shown whole (never cropped). */
+  cover_path: string | null;
+  cover_alt: string | null;
+  /** Optional button, e.g. "Register now" → a Google Form. */
+  cta_label: string | null;
+  cta_url: string | null;
 };
 
 export type Faq = { id: string; question: string; answer: string; sort_order: number };

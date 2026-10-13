@@ -82,7 +82,9 @@ All of these work the same way (a list, then a form with Save draft / Publish):
   - Committees are shown left to right by their own *Order*. A committee's description and "who should join" appear under the chart.
 - **Mentors & speakers**: the people directory.
 - **Sponsors**: logo, tier, website.
-- **News**: the date is set automatically when you publish.
+- **News**: announcements. The date is set automatically when you publish.
+  - **Cover image** (optional): your poster or a photo. It is always shown whole, never cropped, so text on a poster stays readable. Describe it by writing what the poster says. When the post's link is shared on WhatsApp or LinkedIn, the preview shows this image.
+  - **Button** (optional): e.g. *Register now* linking to a Google Form. Paste the form's full link (starting with `https://`); leave the text empty to show *Register*.
 - **FAQ**: questions shown on the FAQ & contact page.
 - **Pages**: the *About the Hult Prize* page. Each section has a heading, text and an optional photo (shown next to the text). Only use photos the club took or has permission to use. The numbers band, the five rounds and the quote are part of the design and update with the site.
 - **Seasons → Numbers & details**: the impact numbers on the home page (registered, teams formed, finalists…).

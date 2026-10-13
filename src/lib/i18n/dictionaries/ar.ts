@@ -184,6 +184,8 @@ export const ar: Dictionary = {
     back: "كل الأخبار",
     readMore: "اقرأ",
     allNews: "كل الأخبار",
+    ctaDefault: "سجّل الآن",
+    opensNewTab: "(يُفتح في علامة تبويب جديدة)",
   },
   faq: {
     title: "الأسئلة والتواصل",

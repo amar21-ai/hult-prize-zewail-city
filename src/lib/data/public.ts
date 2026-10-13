@@ -259,9 +259,11 @@ export const getSponsors = (seasonId: string) =>
     return (data ?? []) as Sponsor[];
   });
 
+const NEWS_COLUMNS = "id, title, slug, body, published_at, created_at, cover_path, cover_alt, cta_label, cta_url";
+
 export const getAnnouncements = (limit?: number) =>
   safe<Announcement[]>([], async () => {
-    let q = db().from("announcements").select("id, title, slug, body, published_at, created_at").order("published_at", { ascending: false, nullsFirst: false });
+    let q = db().from("announcements").select(NEWS_COLUMNS).order("published_at", { ascending: false, nullsFirst: false });
     if (limit) q = q.limit(limit);
     const { data, error } = await q;
     if (error) throw error;
@@ -270,7 +272,7 @@ export const getAnnouncements = (limit?: number) =>
 
 export const getAnnouncementBySlug = (slug: string, client?: DB) =>
   safe<Announcement | null>(null, async () => {
-    const { data, error } = await db(client).from("announcements").select("id, title, slug, body, published_at, created_at").eq("slug", slug).maybeSingle();
+    const { data, error } = await db(client).from("announcements").select(NEWS_COLUMNS).eq("slug", slug).maybeSingle();
     if (error) throw error;
     return (data as Announcement) ?? null;
   });
