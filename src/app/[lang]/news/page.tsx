@@ -31,34 +31,33 @@ export default async function NewsPage({ params }: { params: Promise<{ lang: str
         <EmptyState lang={lang} title={t.news.empty} />
       ) : (
         <>
-          <div className="sticker bg-indigo text-white">
-            <Link
-              href={localePath(lang, `/news/${first.slug}`)}
-              className={`group grid items-center gap-8 p-6 transition-transform sm:p-10 ${first.cover_path ? "md:grid-cols-[minmax(0,22rem)_1fr]" : ""}`}
-            >
-              {first.cover_path && (
-                <div className="overflow-hidden rounded-xl border-[3px] border-ink bg-white">
-                  <NewsCover post={first} sizes="(min-width: 768px) 352px, 100vw" priority />
-                </div>
-              )}
-              <div>
-                <time dateTime={first.published_at ?? first.created_at} className="stamp text-pink">
-                  {formatDate(first.published_at ?? first.created_at, {}, lang)}
-                </time>
-                <h2 dir="auto" className="mt-5 max-w-4xl text-[clamp(2rem,5vw,3.5rem)] font-extrabold group-hover:underline">{first.title}</h2>
-                {first.body && <p dir="auto" className="mt-4 max-w-2xl text-lg text-white/90">{excerpt(first.body, 260)}</p>}
-                <span className="mt-6 inline-flex items-center gap-2 font-bold text-pink">
-                  {t.news.readMore} <ArrowRight />
-                </span>
-              </div>
-            </Link>
-            {/* The button sits outside the card link: a link can't contain another link. */}
-            {first.cta_url && (
-              <div className="px-6 pb-6 sm:px-10 sm:pb-10">
-                <NewsCta post={first} lang={lang} />
-              </div>
+          <article
+            className={`sticker grid items-center gap-6 bg-indigo p-5 text-white sm:gap-10 sm:p-8 ${first.cover_path ? "sm:grid-cols-[minmax(0,15rem)_1fr]" : ""}`}
+          >
+            {first.cover_path && (
+              <Link href={localePath(lang, `/news/${first.slug}`)} tabIndex={-1} aria-hidden="true" className="mx-auto block w-full max-w-60 overflow-hidden rounded-xl border-[3px] border-ink bg-white">
+                <NewsCover post={first} sizes="240px" priority />
+              </Link>
             )}
-          </div>
+            <div>
+              <time dateTime={first.published_at ?? first.created_at} className="stamp text-pink">
+                {formatDate(first.published_at ?? first.created_at, {}, lang)}
+              </time>
+              <h2 dir="auto" className="mt-4 max-w-4xl text-[clamp(1.75rem,4vw,3rem)] font-extrabold">
+                <Link href={localePath(lang, `/news/${first.slug}`)} className="hover:underline">
+                  {first.title}
+                </Link>
+              </h2>
+              {first.body && <p dir="auto" className="mt-3 max-w-2xl text-lg text-white/90">{excerpt(first.body, 200)}</p>}
+              {/* Read more and the post's own button side by side. */}
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                {first.cta_url && <NewsCta post={first} lang={lang} />}
+                <Link href={localePath(lang, `/news/${first.slug}`)} className="inline-flex min-h-11 items-center gap-2 font-bold text-pink hover:underline">
+                  {t.news.readMore} <ArrowRight />
+                </Link>
+              </div>
+            </div>
+          </article>
           {rest.length > 0 && (
             <ul className="mt-10 divide-y-[3px] divide-ink border-y-[3px] border-ink">
               {rest.map((p) => (
