@@ -1,12 +1,16 @@
 @import "tailwindcss";
 
-/* Brand tokens. Keep the palette tight: these six colours are the whole brand. */
+/* Brand tokens, from the 2026 EF Hult Prize Zewail City logo (blue to cyan, with pink).
+   Token names are kept from the first palette, so classes like text-indigo still work:
+   "indigo" is now the logo's navy, "pink" its light cyan, "magenta" a deep shade of its
+   pink that keeps white text readable (5:1). Keep the palette tight: these six colours
+   are the whole brand. */
 :root {
-  --magenta: #d81b7a;
-  --indigo: #2e3182; /* official Hult Prize indigo */
-  --pink: #ff7ab8;
-  --lavender: #f6f5fa;
-  --ink: #1c1b2e;
+  --magenta: #d3157a;
+  --indigo: #254a86;
+  --pink: #5cc8f0;
+  --lavender: #eef5fb;
+  --ink: #13203a;
   --white: #ffffff;
 
   --outline: 3px;

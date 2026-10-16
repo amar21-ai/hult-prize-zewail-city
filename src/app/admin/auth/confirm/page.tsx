@@ -24,7 +24,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
     <main className="grid min-h-dvh place-items-center bg-lavender px-4 py-12">
       <div className="sticker w-full max-w-md p-6 sm:p-8">
         <div className="flex items-center gap-3">
-          <Image src="/brand/hult-prize-zewail-city.png" alt="" width={56} height={56} priority className="size-14 rounded-xl border-[3px] border-ink" />
+          <Image src="/brand/ef-hult-prize-zewail-city.png" alt="" width={56} height={56} priority className="size-14 rounded-xl border-[3px] border-ink" />
           <Stamp tone="indigo">{t.site.shortName}</Stamp>
         </div>
         <h1 className="mt-5 text-4xl font-extrabold text-indigo">{invite ? t.auth.confirmInviteTitle : t.auth.confirmTitle}</h1>
