@@ -1,6 +1,6 @@
-# Hult Prize at Zewail City: website and admin
+# EF Hult Prize at Zewail City: website and admin
 
-The public site and admin panel for the Hult Prize campus program at Zewail City.
+The public site and admin panel for the EF Hult Prize campus program at Zewail City.
 The original product brief is in [docs/BRIEF.md](docs/BRIEF.md).
 
 - **Stack:** Next.js 15 (App Router, TypeScript), Tailwind CSS 4, Supabase (Postgres, Auth, Storage), Vercel.

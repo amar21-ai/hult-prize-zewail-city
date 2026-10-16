@@ -66,8 +66,8 @@ export async function inviteUser(input: z.input<typeof inviteSchema>): Promise<I
   const link = callbackLink(data.properties.hashed_token, "invite");
   const emailed = await sendEmail(
     email,
-    "You're invited to the Hult Prize at Zewail City admin",
-    `Hi ${display_name},\n\nYou've been added as ${role === "admin" ? "an admin" : "an editor"} of the Hult Prize at Zewail City website.\n\nOpen this link to sign in and set your password (it works once and expires soon):\n${link}\n\nAfter that, sign in at ${env.siteUrl}/admin/login`,
+    "You're invited to the EF Hult Prize at Zewail City admin",
+    `Hi ${display_name},\n\nYou've been added as ${role === "admin" ? "an admin" : "an editor"} of the EF Hult Prize at Zewail City website.\n\nOpen this link to sign in and set your password (it works once and expires soon):\n${link}\n\nAfter that, sign in at ${env.siteUrl}/admin/login`,
   );
   await logAction(actor, "invite", `${display_name} <${email}> as ${role}`);
   revalidatePath("/admin/users");
@@ -89,7 +89,7 @@ export async function newSignInLink(userId: string): Promise<InviteResult> {
   const link = callbackLink(data.properties.hashed_token, "recovery");
   const emailed = await sendEmail(
     user.user.email,
-    "Your sign-in link for the Hult Prize at Zewail City admin",
+    "Your sign-in link for the EF Hult Prize at Zewail City admin",
     `Open this link to sign in and set a new password (it works once and expires soon):\n${link}`,
   );
   return {

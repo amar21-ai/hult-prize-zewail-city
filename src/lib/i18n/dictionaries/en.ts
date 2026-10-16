@@ -1,17 +1,17 @@
 // Every user-facing string lives here so Arabic can be added without touching components.
 export const en = {
   site: {
-    name: "Hult Prize at Zewail City",
-    shortName: "Hult Prize ZC",
+    name: "EF Hult Prize at Zewail City",
+    shortName: "EF Hult Prize ZC",
     description:
-      "The Hult Prize campus program at Zewail City of Science and Technology: sessions, teams, startups and the campus competition.",
+      "The EF Hult Prize campus program at Zewail City of Science and Technology: sessions, teams, startups and the campus competition.",
     skipToContent: "Skip to content",
-    brandTop: "Hult Prize",
+    brandTop: "EF Hult Prize",
     brandBottom: "at Zewail City",
   },
   nav: {
     home: "Home",
-    about: "About the Hult Prize",
+    about: "About the EF Hult Prize",
     academy: "Academy",
     events: "Events",
     startups: "Startups",
@@ -53,7 +53,7 @@ export const en = {
     host: "Host",
   },
   home: {
-    heroLine1: "Hult Prize",
+    heroLine1: "EF Hult Prize",
     heroPre: "at ",
     heroMark: "Zewail",
     heroPost: " City",
@@ -82,14 +82,14 @@ export const en = {
     heroTagline: "The world's largest student startup competition, right here on campus. Build a startup that tackles a real problem, and pitch it for US$1M.",
     prizeBadge: "US$1M",
     prizeBadgeLabel: "every year",
-    heroPhotoAlt: "EcoPack, a startup from Egypt, pitching on stage at the Hult Prize Global Finals 2025",
+    heroPhotoAlt: "EcoPack, a startup from Egypt, pitching on stage at the EF Hult Prize Global Finals 2025",
     heroPhotoCaption: "EcoPack, Egypt · Global Finals 2025",
     journeyCta: "How the competition works",
     boardCount: "students running this season",
     findTitle: "Looking for teammates?",
     findBody: "Post on the board, or browse students looking for a team. Teams are 2 to 4 students.",
     findProof: "Reno MOF, a Zewail City team, came 2nd in Egypt at the 2026 national finals. Next season, it could be yours.",
-    findPhotoAlt: "A member of Reno MOF pitching their startup on stage at the Hult Prize Egypt national finals",
+    findPhotoAlt: "A member of Reno MOF pitching their startup on stage at the EF Hult Prize Egypt national finals",
     findPhotoCaption: "Reno MOF · 2nd in Egypt, 2026",
   },
   events: {
@@ -129,7 +129,7 @@ export const en = {
   },
   team: {
     title: "The team",
-    intro: "The students running Hult Prize at Zewail City this season.",
+    intro: "The students running EF Hult Prize at Zewail City this season.",
     leadership: "Leadership",
     head: "Head",
     lookingFor: "Who we look for",
@@ -201,7 +201,7 @@ export const en = {
     otherWays: "Other ways to reach us",
     quickLinks: "Quick answers",
     links: [
-      { path: "/about", title: "New to the Hult Prize?", body: "What it is, who can compete and how the five rounds work." },
+      { path: "/about", title: "New to the EF Hult Prize?", body: "What it is, who can compete and how the five rounds work." },
       { path: "/find-a-team", title: "Need teammates?", body: "Post on the board, or browse students looking for a team." },
       { path: "/academy", title: "Want to learn first?", body: "Open sessions for everyone. No team needed." },
     ],
@@ -337,7 +337,7 @@ export const en = {
   },
   seasons: {
     title: "Seasons",
-    intro: "Every Hult Prize season at Zewail City, kept as an archive.",
+    intro: "Every EF Hult Prize season at Zewail City, kept as an archive.",
     current: "Current",
     events: "events",
     view: "Open season",
@@ -345,9 +345,9 @@ export const en = {
     teamTitle: "Team",
   },
   about: {
-    fallbackTitle: "About the Hult Prize",
+    fallbackTitle: "About the EF Hult Prize",
     // Facts from hultprize.org (checked October 2026). Re-check each season.
-    numbersTitle: "The Hult Prize in numbers",
+    numbersTitle: "The EF Hult Prize in numbers",
     numbers: [
       { value: "$1M", label: "in seed funding for the winning startup, every year" },
       { value: "130+", label: "countries taking part" },
@@ -358,16 +358,16 @@ export const en = {
     journeyIntro: "Five rounds over one year. It starts right here on campus.",
     youAreHere: "Zewail City is here",
     stages: [
-      { name: "Qualifiers", alt: "Students sticking ideas on a Hult Prize board at a campus event", when: "Sep – Feb", body: "Teams pitch on their university campus. At Zewail City, that's our campus competition." },
+      { name: "Qualifiers", alt: "Students sticking ideas on an EF Hult Prize board at a campus event", when: "Sep – Feb", body: "Teams pitch on their university campus. At Zewail City, that's our campus competition." },
       { name: "Nationals", alt: "A team celebrating with their flag at a national competition", when: "Apr – May", body: "Qualifying teams pitch at their country's national competition." },
       { name: "Digital Incubator", alt: "Two founders working on laptops outdoors", when: "Jun – Jul", body: "Mentors help national winners validate their market, build an MVP and plan their launch." },
       { name: "Global Accelerator", alt: "Founders sketching plans together during a workshop", when: "Aug", body: "The top startups spend a month of intensive mentorship at Ashridge House, London." },
       { name: "Global Finals", alt: "Three founders pitching on the Global Finals stage", when: "Sep", body: "Finalists pitch to an international panel of judges for US$1M." },
     ],
-    heroAlt: "Two founders pitching on stage at the Hult Prize",
+    heroAlt: "Two founders pitching on stage at the EF Hult Prize",
     quotePhotoAlt: "Bertil Hult, smiling",
     quote: "If you want young people to change the world, you have to let them try.",
-    quoteBy: "Bertil Hult, founder of EF Education First and Hult Prize benefactor",
+    quoteBy: "Bertil Hult, founder of EF Education First and EF Hult Prize benefactor",
   },
   notFound: {
     title: "Nothing here",
@@ -381,7 +381,7 @@ export const en = {
   },
   auth: {
     loginTitle: "Admin login",
-    loginIntro: "Sign in to manage the Hult Prize at Zewail City site.",
+    loginIntro: "Sign in to manage the EF Hult Prize at Zewail City site.",
     email: "Email",
     password: "Password",
     signIn: "Sign in",
@@ -394,7 +394,7 @@ export const en = {
     confirmTitle: "Sign in",
     confirmIntro: "Tap Continue to sign in to the admin.",
     confirmInviteTitle: "Welcome!",
-    confirmInviteIntro: "You've been invited to help run the Hult Prize at Zewail City website. Tap Continue, then choose your password.",
+    confirmInviteIntro: "You've been invited to help run the EF Hult Prize at Zewail City website. Tap Continue, then choose your password.",
     confirmButton: "Continue",
     noAccess:
       "Your account exists but has no admin or editor access yet. Ask a current admin to give you a role.",
@@ -440,7 +440,7 @@ export const en = {
     ],
   },
   footer: {
-    rights: "Hult Prize at Zewail City",
+    rights: "EF Hult Prize at Zewail City",
     privacy: "Privacy",
     partOf: "Part of the global EF Hult Prize",
     logoAlt: "EF Hult Prize",

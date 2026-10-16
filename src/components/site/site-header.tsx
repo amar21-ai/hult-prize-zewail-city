@@ -49,7 +49,7 @@ export async function SiteHeader({ lang }: { lang: Locale }) {
       </a>
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 xl:gap-6">
         <Link href={localePath(lang, "/")} className="group flex min-h-11 shrink-0 items-center gap-2.5">
-          {/* Official Hult Prize Zewail City mark; the text next to it is the link's name. */}
+          {/* Official EF Hult Prize Zewail City mark; the text next to it is the link's name. */}
           <Image
             src="/brand/hult-prize-zewail-city.png"
             alt=""

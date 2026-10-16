@@ -121,8 +121,8 @@ export async function joinBoard(_prev: JoinState, formData: FormData): Promise<J
   const manageUrl = `/find-a-team/manage/${token}`;
   const emailed = await sendEmail(
     data.email,
-    "Your post on the Hult Prize at Zewail City team board",
-    `Hi ${data.name},\n\nThanks for posting on the Find a team board. We'll review it before it goes live.\n\nUse this private link to check its status or remove it at any time:\n${env.siteUrl}${manageUrl}\n\nHult Prize at Zewail City`,
+    "Your post on the EF Hult Prize at Zewail City team board",
+    `Hi ${data.name},\n\nThanks for posting on the Find a team board. We'll review it before it goes live.\n\nUse this private link to check its status or remove it at any time:\n${env.siteUrl}${manageUrl}\n\nEF Hult Prize at Zewail City`,
   );
   return { ok: true, manageUrl, emailed };
 }
@@ -178,7 +178,7 @@ export async function messageSeeker(seekerId: string, _prev: MessageState, formD
     const sent = await sendEmail(
       to,
       `${parsed.data.name} messaged you on the Find a team board`,
-      `Hi ${seeker.display_name},\n\n${parsed.data.name} sent you this message through the Hult Prize at Zewail City team board:\n\n${parsed.data.message}\n\nReply to this email to answer them directly (it goes to ${parsed.data.email}).`,
+      `Hi ${seeker.display_name},\n\n${parsed.data.name} sent you this message through the EF Hult Prize at Zewail City team board:\n\n${parsed.data.message}\n\nReply to this email to answer them directly (it goes to ${parsed.data.email}).`,
       { replyTo: parsed.data.email },
     );
     if (sent) await db.from("seeker_messages").update({ forwarded_at: new Date().toISOString() }).eq("id", msg.id);

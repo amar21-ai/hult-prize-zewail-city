@@ -32,7 +32,7 @@ Then, in the new season:
 - **Academy**: edit sessions if the program changed.
 - **Find a team**: the board opens automatically for the new season. Old posts belong to the old season.
 - **Seasons → Numbers & details**: fill in impact numbers as the season goes.
-- **About page facts**: check the Hult Prize numbers, the five rounds and the recent winners against hultprize.org. The page text is in *Admin → Pages → About the Hult Prize*; the numbers band and the rounds are in the site code (`src/lib/i18n/dictionaries`), so ask whoever maintains the code.
+- **About page facts**: check the EF Hult Prize numbers, the five rounds and the recent winners against hultprize.org. The page text is in *Admin → Pages → About the EF Hult Prize*; the numbers band and the rounds are in the site code (`src/lib/i18n/dictionaries`), so ask whoever maintains the code.
 
 The previous season stays reachable from **Seasons** in the site menu, with its events, team and numbers.
 

@@ -72,7 +72,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-8 sm:px-6 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
         <div>
         {season && <Stamp tone="magenta">{`${t.season.label} ${season.name}`}</Stamp>}
-        <h1 className="mt-6 text-[clamp(3.25rem,11vw,7.25rem)] font-extrabold text-indigo">
+        <h1 className="mt-6 text-[clamp(3rem,11vw,7.25rem)] font-extrabold text-indigo lg:text-[clamp(4rem,6vw,5.6rem)]">
           {heroTitle ? (
             heroTitle
           ) : (

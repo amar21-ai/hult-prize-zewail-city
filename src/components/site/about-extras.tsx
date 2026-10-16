@@ -4,7 +4,7 @@ import { ArrowRight } from "@/components/icons";
 import { Stamp } from "@/components/ui/stamp";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
-// Official Hult Prize photos (from hultprize.org; used as an official campus program).
+// Official EF Hult Prize photos (from hultprize.org; used as an official campus program).
 const STAGE_PHOTOS = [
   "/hult/stage-1-qualifiers.webp",
   "/hult/stage-2-nationals.webp",

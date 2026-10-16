@@ -1,6 +1,6 @@
 # Admin guide
 
-For club members who keep the Hult Prize at Zewail City website up to date. You don't need any technical knowledge. Everything happens in the browser, on a laptop or your phone.
+For club members who keep the EF Hult Prize at Zewail City website up to date. You don't need any technical knowledge. Everything happens in the browser, on a laptop or your phone.
 
 The admin panel is at **your-site-address/admin**.
 
@@ -86,7 +86,7 @@ All of these work the same way (a list, then a form with Save draft / Publish):
   - **Cover image** (optional): your poster or a photo. It is always shown whole, never cropped, so text on a poster stays readable. Describe it by writing what the poster says. When the post's link is shared on WhatsApp or LinkedIn, the preview shows this image.
   - **Button** (optional): e.g. *Register now* linking to a Google Form. Paste the form's full link (starting with `https://`); leave the text empty to show *Register*.
 - **FAQ**: questions shown on the FAQ & contact page.
-- **Pages**: the *About the Hult Prize* page. Each section has a heading, text and an optional photo (shown next to the text). Only use photos the club took or has permission to use. The numbers band, the five rounds and the quote are part of the design and update with the site.
+- **Pages**: the *About the EF Hult Prize* page. Each section has a heading, text and an optional photo (shown next to the text). Only use photos the club took or has permission to use. The numbers band, the five rounds and the quote are part of the design and update with the site.
 - **Seasons → Numbers & details**: the impact numbers on the home page (registered, teams formed, finalists…).
 
 Text boxes understand simple formatting: `**bold**`, lists starting with `- `, and links like `[our form](https://…)`.

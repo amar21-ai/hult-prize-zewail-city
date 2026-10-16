@@ -250,7 +250,7 @@ export const resources: Record<string, Resource> = {
     table: "pages",
     singular: "Page",
     plural: "Pages",
-    intro: "Editable pages such as About the Hult Prize. Empty sections are never shown.",
+    intro: "Editable pages such as About the EF Hult Prize. Empty sections are never shown.",
     titleField: "title",
     slugFrom: "title",
     seasonScoped: false,
