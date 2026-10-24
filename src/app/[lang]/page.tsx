@@ -63,6 +63,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     { value: impact.totalAttendees, label: t.home.attendees },
     { value: impact.schools ?? 0, label: t.home.schools },
   ].filter((n) => n.value > 0);
+  // Early in a season one or two events make the numbers look thin, so the section
+  // waits for a few events, or for the season figures the admin enters.
+  const MIN_EVENTS_FOR_NUMBERS = 3;
+  const showNumbers = impact.eventsHeld >= MIN_EVENTS_FOR_NUMBERS || impact.funnel.length > 0;
 
   const heroTitle = settings?.hero_title?.trim();
 
@@ -140,7 +144,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       )}
 
       {/* Impact numbers */}
-      {(bigNumbers.length > 0 || impact.funnel.length > 0) && (
+      {showNumbers && (
         <section aria-labelledby="numbers" className="mt-20 border-y-[3px] border-ink bg-indigo py-14 text-white sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <h2 id="numbers" className="text-3xl font-extrabold sm:text-5xl">
@@ -148,9 +152,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             </h2>
             {bigNumbers.length > 0 && (
               <dl className="mt-10 grid gap-8 sm:grid-cols-3">
-                {bigNumbers.map((n, i) => (
-                  <div key={n.label} className={i === 1 ? "sm:translate-y-8" : ""}>
-                    <dd className="font-display text-[clamp(4.5rem,14vw,10rem)] leading-[0.85] font-extrabold text-pink tabular-nums">
+                {bigNumbers.map((n) => (
+                  <div key={n.label}>
+                    <dd className="font-display text-[clamp(3.5rem,10vw,6.5rem)] leading-[0.9] font-extrabold text-pink tabular-nums">
                       {formatNumber(n.value, lang)}
                     </dd>
                     <dt className="mt-2 text-xl font-bold">{n.label}</dt>
