@@ -34,6 +34,21 @@ export function NewsCover({ post, sizes, priority = false, className = "" }: { p
   );
 }
 
+/**
+ * Cover in a fixed 4:5 frame, so cards in a row line up whatever the poster's shape.
+ * The poster is still shown whole; a blurred copy of it fills any space around it.
+ */
+export function NewsCoverFrame({ post, sizes, className = "" }: { post: Announcement; sizes: string; className?: string }) {
+  const src = mediaUrl(post.cover_path);
+  if (!src) return null;
+  return (
+    <div className={`relative aspect-[4/5] overflow-hidden bg-indigo ${className}`}>
+      <Image src={src} alt="" aria-hidden fill sizes={sizes} className="scale-125 object-cover opacity-80 blur-2xl" />
+      <Image src={src} alt={post.cover_alt ?? ""} fill sizes={sizes} className="object-contain" />
+    </div>
+  );
+}
+
 export function NewsArticle({ post, lang = "en" }: { post: Announcement; lang?: Locale }) {
   const t = getDictionary(lang);
   const date = post.published_at ?? post.created_at;

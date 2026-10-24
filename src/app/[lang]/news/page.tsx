@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
 import { EmptyState } from "@/components/site/empty-state";
-import { NewsCover, NewsCta } from "@/components/site/news-article";
+import { NewsCover, NewsCoverFrame, NewsCta } from "@/components/site/news-article";
 import { SectionHeading } from "@/components/site/section-heading";
 import { getAnnouncements } from "@/lib/data/public";
 import { formatDate } from "@/lib/format";
@@ -68,9 +68,7 @@ export default async function NewsPage({ params }: { params: Promise<{ lang: str
                         {formatDate(p.published_at ?? p.created_at, {}, lang)}
                       </time>
                       {p.cover_path && (
-                        <div className="mt-3 w-32 overflow-hidden rounded-lg border-2 border-ink bg-white sm:w-full">
-                          <NewsCover post={p} sizes="192px" />
-                        </div>
+                        <NewsCoverFrame post={p} sizes="192px" className="mt-3 w-32 rounded-lg border-2 border-ink sm:w-full" />
                       )}
                     </div>
                     <div>

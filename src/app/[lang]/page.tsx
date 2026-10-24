@@ -4,7 +4,7 @@ import { ArrowRight } from "@/components/icons";
 import { JourneyStrip } from "@/components/site/about-extras";
 import { EmptyState } from "@/components/site/empty-state";
 import { EventCard } from "@/components/site/event-card";
-import { NewsCover } from "@/components/site/news-article";
+import { NewsCoverFrame } from "@/components/site/news-article";
 import { SponsorLogo } from "@/components/site/sponsor-logo";
 import { StartupCard } from "@/components/site/startup-card";
 import { Squiggle } from "@/components/ui/squiggle";
@@ -225,9 +225,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                   className={`sticker group flex h-full flex-col overflow-hidden p-5 transition-transform hover:-translate-y-1 ${i === 0 ? "bg-lavender" : "bg-white"}`}
                 >
                   {p.cover_path && (
-                    <div className="-mx-5 -mt-5 mb-4 border-b-[3px] border-ink bg-white">
-                      <NewsCover post={p} sizes="(min-width: 768px) 400px, 100vw" />
-                    </div>
+                    <NewsCoverFrame post={p} sizes="(min-width: 768px) 400px, 100vw" className="-mx-5 -mt-5 mb-4 border-b-[3px] border-ink" />
                   )}
                   <time dateTime={p.published_at ?? p.created_at} className="text-sm font-bold text-indigo">
                     {formatDate(p.published_at ?? p.created_at, {}, lang)}
